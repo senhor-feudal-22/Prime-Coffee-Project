@@ -1,0 +1,590 @@
+/* Variáveis da identidade Prime Coffee */
+:root {
+    --cafe-profundo: rgb(74, 38, 12);
+    --marrom-principal: rgb(74, 38, 12);
+    --marrom-escuro: rgb(120, 74, 25);
+    --caramelo: rgb(242, 171, 59);
+    --caramelo-medio: rgb(216, 149, 52);
+    --caramelo-glow: rgba(242, 171, 59, .25);
+    --cream: #fdfaf6;
+    --cream-dark: #e8e0d9;
+    --fundo-mais-escuro: rgb(50, 25, 8);
+    --card-bg: #fff;
+    --text-muted: #a99583;
+    --checkout-night: #211107;
+    --checkout-cream: #fdfaf6;
+}
+
+/* Layout, cabeçalho e rodapé */
+html {
+    color-scheme: light;
+}
+
+body {
+    min-height: 100vh;
+    background: var(--fundo-mais-escuro);
+    color: var(--cream);
+    font-family: Arial, sans-serif;
+}
+
+body.pagina {
+    background: var(--fundo-mais-escuro);
+    color: var(--cream);
+}
+
+body a {
+    color: var(--marrom-escuro);
+}
+
+body a:hover {
+    color: var(--cafe-profundo);
+}
+
+.grafico-navbar {
+    background: var(--fundo-mais-escuro);
+    box-shadow: 0 4px 12px rgba(50, 25, 8, .45);
+}
+
+.grafico-navbar::after {
+    background: var(--caramelo);
+    opacity: 1;
+}
+
+.grafico-navbar__link {
+    color: var(--cream);
+}
+
+.grafico-navbar__link:hover,
+.grafico-navbar__link:focus-visible {
+    background: var(--caramelo);
+    color: var(--checkout-night);
+}
+
+footer.rodape {
+    background: var(--fundo-mais-escuro);
+    color: var(--cream);
+    border-top-color: var(--caramelo);
+}
+
+footer.rodape .rodape-div h2,
+footer.rodape .rodape-link h2 {
+    color: var(--caramelo);
+}
+
+footer.rodape .rodape-div p,
+footer.rodape .rodape-link-item {
+    color: var(--cream-dark);
+}
+
+footer.rodape .rodape-link-item:hover {
+    color: var(--caramelo);
+}
+
+footer.rodape .rodape-bottom {
+    color: var(--cream-dark);
+}
+
+/* Cards e métricas */
+.caixa-container,
+.report .panel,
+.report .metric,
+.panel,
+.metric,
+.card-stat,
+.dashboard-chart,
+.card-pedidos,
+.pedido-card,
+.menu-card,
+.info-user,
+.welcome-box {
+    border-radius: 12px;
+}
+
+.caixa-container,
+.report .panel,
+.report .metric,
+.panel,
+.metric,
+.card-stat,
+.dashboard-chart,
+.card-pedidos,
+.pedido-card,
+.menu-card,
+.info-user {
+    border: 1px solid var(--cream-dark);
+    background: var(--card-bg);
+    color: var(--cafe-profundo);
+    box-shadow: 0 8px 24px rgba(50, 25, 8, .18);
+}
+
+.caixa-container {
+    max-width: 1200px;
+    margin: 40px auto;
+    padding: clamp(20px, 3vw, 32px);
+}
+
+.caixa-titulo,
+.report h1,
+.pagina h2,
+.page-title {
+    color: var(--caramelo);
+}
+
+.caixa-titulo {
+    border-bottom-color: var(--caramelo);
+}
+
+.contador-pedidos {
+    background: var(--caramelo);
+    color: var(--checkout-night);
+}
+
+.caixa-subtitulo,
+.metric small,
+.card-stat h6,
+.card-stat .sub,
+.pedido-data,
+.pedido-id {
+    color: var(--marrom-escuro);
+}
+
+.welcome-box {
+    background: var(--marrom-principal);
+    border-color: var(--caramelo-medio);
+    color: var(--cream);
+}
+
+.welcome-box h2,
+.welcome-box p {
+    color: var(--cream);
+}
+
+.info-user span,
+.menu-card h3,
+.menu-card p,
+.metric strong,
+.card-stat .value,
+.card-pedidos h5,
+.pedido-cliente {
+    color: var(--cafe-profundo);
+}
+
+.menu-category-title,
+.menu-section-title {
+    color: var(--cream);
+}
+
+.menu-card::before {
+    background: var(--caramelo-medio);
+}
+
+.menu-card:hover {
+    border-color: var(--caramelo-medio);
+    background: var(--cream);
+}
+
+.menu-card:hover::before {
+    background: var(--caramelo);
+}
+
+.restricted-label {
+    color: var(--marrom-escuro);
+}
+
+.access-denied-alert {
+    max-width: 1000px;
+    margin: 16px auto;
+    padding: 12px 16px;
+    border: 1px solid var(--marrom-escuro);
+    border-radius: 8px;
+    background: var(--cream);
+    color: var(--cafe-profundo);
+}
+
+.text-muted {
+    color: var(--marrom-escuro) !important;
+}
+
+.report .text-warning {
+    color: var(--marrom-escuro) !important;
+}
+
+.report .text-danger {
+    color: var(--cafe-profundo) !important;
+}
+
+.report {
+    max-width: 1200px;
+    padding: 32px 20px;
+}
+
+.report h1 {
+    margin-bottom: 20px;
+}
+
+.report .metric strong,
+.metric strong,
+.card-stat .value {
+    color: var(--cafe-profundo);
+}
+
+.dashboard-chart,
+.card-pedidos {
+    padding: 24px;
+}
+
+.chart-legend,
+.filtros {
+    color: var(--cafe-profundo);
+}
+
+.legend-item,
+.filtros,
+.pedido-id {
+    border-color: var(--cream-dark);
+    background: var(--cream);
+    color: var(--cafe-profundo);
+}
+
+.pedido-card {
+    border-color: var(--cream-dark);
+    background: var(--card-bg);
+}
+
+.pedido-card:hover {
+    border-color: var(--caramelo-medio);
+}
+
+.pedido-meta,
+.col-total {
+    color: var(--marrom-escuro);
+}
+
+.sem-pedidos {
+    color: var(--marrom-escuro);
+}
+
+.sem-pedidos span {
+    color: var(--marrom-escuro);
+}
+
+.modal-overlay {
+    background: rgba(50, 25, 8, .72);
+}
+
+.panel .empty {
+    color: var(--marrom-escuro);
+}
+
+/* Tabelas */
+.tabela-caixa,
+.table {
+    width: 100%;
+    border: 1px solid var(--cream-dark);
+    border-radius: 12px;
+    overflow: hidden;
+    background: var(--card-bg);
+    color: var(--cafe-profundo);
+    box-shadow: 0 8px 24px rgba(50, 25, 8, .12);
+}
+
+.tabela-caixa thead th,
+.table thead th,
+.table thead {
+    background: var(--cafe-profundo);
+    color: var(--cream);
+}
+
+.tabela-caixa thead th {
+    text-align: left;
+}
+
+.table thead th {
+    border-color: var(--marrom-escuro);
+}
+
+.tabela-caixa tbody tr,
+.table tbody tr {
+    background: var(--card-bg);
+    color: var(--cafe-profundo);
+}
+
+.tabela-caixa tbody tr:hover,
+.table tbody tr:hover > * {
+    background: var(--cream);
+    color: var(--cafe-profundo);
+}
+
+.tabela-caixa tbody tr:not(:last-child) td,
+.table tbody tr td {
+    border-bottom-color: var(--cream-dark);
+}
+
+.tabela-caixa tbody td:first-child {
+    color: var(--marrom-escuro);
+}
+
+.tabela-caixa .col-hora {
+    color: var(--cafe-profundo);
+}
+
+.table-responsive,
+.table-wrap,
+.caixa-table-wrap {
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+.caixa-table-wrap {
+    border-radius: 12px;
+}
+
+.tabela-caixa {
+    min-width: 880px;
+}
+
+.table-wrap .table {
+    min-width: 980px;
+}
+
+.badge-promo,
+.bg-warning,
+.text-bg-warning {
+    background: var(--caramelo) !important;
+    color: var(--checkout-night) !important;
+}
+
+.bg-danger,
+.text-bg-danger,
+.bg-secondary,
+.text-bg-secondary {
+    background: var(--marrom-escuro) !important;
+    color: var(--cream) !important;
+}
+
+.bg-success,
+.text-bg-success {
+    background: var(--cream-dark) !important;
+    color: var(--cafe-profundo) !important;
+}
+
+/* Formulários e filtros */
+.report label,
+.filters label {
+    color: var(--cafe-profundo);
+    font-weight: 600;
+}
+
+.report .form-control,
+.filters select,
+.filtro-item input,
+.filtro-item select,
+.modal-box textarea {
+    border: 1px solid var(--cream-dark);
+    border-radius: 8px;
+    background: var(--cream);
+    color: var(--checkout-night);
+}
+
+.report .form-control:focus,
+.filters select:focus,
+.filtro-item input:focus,
+.filtro-item select:focus,
+.modal-box textarea:focus {
+    border-color: var(--marrom-escuro);
+    outline: 0;
+    box-shadow: 0 0 0 3px var(--caramelo-glow);
+}
+
+.filters select {
+    background-color: var(--cream);
+    color: var(--checkout-night);
+}
+
+.filtro-item input::placeholder,
+.filtro-item select::placeholder,
+.report .form-control::placeholder {
+    color: var(--marrom-escuro);
+}
+
+/* Botões e badges */
+.report .btn-primary,
+.report .btn-warning,
+.btn-custom-success,
+.btn-aprovar,
+.btn-filtrar,
+.filters button,
+button:not(.btn-cancelar):not(.cancel):not(.secondary):not(.primary) {
+    border: 1px solid var(--caramelo-medio);
+    background: var(--caramelo);
+    color: var(--checkout-night);
+    font-weight: 700;
+}
+
+.report .btn-primary:hover,
+.report .btn-warning:hover,
+.btn-custom-success:hover,
+.btn-aprovar:hover,
+.btn-filtrar:hover,
+.filters button:hover,
+button:not(.btn-cancelar):not(.cancel):not(.secondary):not(.primary):hover {
+    border-color: var(--marrom-escuro);
+    background: var(--caramelo-medio);
+    color: var(--checkout-night);
+    box-shadow: 0 0 0 3px var(--caramelo-glow);
+}
+
+.report .btn-outline-light,
+.report .btn-outline-light:visited,
+.btn-link,
+.modal-actions .secondary,
+.btn-acao {
+    border: 1px solid var(--marrom-escuro);
+    background: var(--cream);
+    color: var(--cafe-profundo);
+}
+
+.report .btn-outline-light:hover,
+.btn-link:hover,
+.modal-actions .secondary:hover,
+.btn-acao:hover {
+    background: var(--cream-dark);
+    color: var(--cafe-profundo);
+}
+
+.btn-custom-primary {
+    border: 1px solid var(--marrom-escuro);
+    background: var(--marrom-escuro);
+    color: var(--cream);
+}
+
+.btn-custom-primary:hover {
+    background: var(--cafe-profundo);
+    color: var(--cream);
+}
+
+.btn-cancelar,
+.actions .cancel,
+.modal-actions .primary,
+.report .btn-outline-danger {
+    border: 1px solid var(--marrom-escuro);
+    background: var(--marrom-escuro);
+    color: var(--cream);
+}
+
+.btn-cancelar:hover,
+.actions .cancel:hover,
+.modal-actions .primary:hover,
+.report .btn-outline-danger:hover {
+    background: var(--cafe-profundo);
+    color: var(--cream);
+}
+
+.badge,
+.badge-status {
+    border: 1px solid var(--cream-dark);
+    border-radius: 999px;
+    background: var(--cream-dark);
+    color: var(--cafe-profundo);
+    font-weight: 700;
+}
+
+.actions .badge {
+    background: var(--marrom-principal);
+    color: var(--cream);
+}
+
+.status-entregue {
+    border-color: var(--cream-dark);
+    background: var(--cream-dark);
+    color: var(--cafe-profundo);
+}
+
+.status-cancelado {
+    border-color: var(--marrom-escuro);
+    background: var(--marrom-escuro);
+    color: var(--cream);
+}
+
+.status-preparo,
+.status-caminho,
+.status-aprovacao {
+    border-color: var(--caramelo-medio);
+    background: var(--caramelo);
+    color: var(--checkout-night);
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+    outline: 3px solid var(--caramelo);
+    outline-offset: 2px;
+}
+
+/* Responsividade */
+@media (max-width: 768px) {
+    .caixa-container {
+        margin: 24px 16px;
+        padding: 20px 16px;
+    }
+
+    .caixa-titulo {
+        font-size: 24px;
+    }
+
+    .tabela-caixa thead th,
+    .tabela-caixa tbody td {
+        padding: 12px;
+        font-size: 14px;
+    }
+
+    .dashboard-chart {
+        grid-template-columns: 1fr;
+        padding: 18px;
+    }
+
+    .report .metrics,
+    .report .grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 560px) {
+    .report .metrics,
+    .report .grid {
+        grid-template-columns: 1fr;
+    }
+
+    .report .filter-actions {
+        flex-wrap: wrap;
+    }
+
+    .report .filter-actions .btn {
+        flex: 1 1 100%;
+    }
+
+    .dashboard-chart,
+    .card-pedidos {
+        padding: 16px;
+    }
+
+    .pedido-card-bottom {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 10px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+    }
+}

@@ -1,0 +1,7 @@
+a[href],
+a[href]:visited,
+a[href]:hover,
+a[href]:focus-visible,
+a[href]:active {
+    text-decoration: none !important;
+}

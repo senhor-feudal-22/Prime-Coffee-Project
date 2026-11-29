@@ -1,0 +1,39 @@
+:root{
+  --c1: rgb(242,171,59);
+  --c2: rgb(216,149,52);
+  --c3: rgb(191,130,45);
+  --c4: rgb(168,111,38);
+  --c5: rgb(143,93,32);
+  --c6: rgb(120,74,25);
+  --c7: rgb(96,56,19);
+  --c8: rgb(74,38,12);
+}
+
+/* Palette overrides (use !important to ensure visual consistency) */
+body, .pagina { background: #fdfaf6 !important; color: var(--c8) !important; }
+.cabecalho { background: linear-gradient(135deg,var(--c5) 0%, var(--c7) 100%) !important; }
+.cabecalho nav, .menu-navegacao li a { color: #fff !important; }
+
+.rodape { background: linear-gradient(135deg,var(--c7) 0%, var(--c6) 100%) !important; }
+.rodape-div h2, .rodape-link-item, .rodape-link h2 { color: var(--c1) !important; }
+
+.btn-primary { background: var(--c5) !important; border-color: var(--c5) !important; color: #fff !important; }
+.btn-primary:hover { background: var(--c1) !important; border-color: var(--c1) !important; color: #000 !important; }
+
+.menu-btn::after { background: var(--c1) !important; }
+.menu-btn:hover { color: var(--c1) !important; }
+.menu-navegacao li a:hover { background: var(--c1) !important; color: #000 !important; }
+
+.badge.bg-warning { background: var(--c1) !important; color: #000 !important; }
+.card-title { color: var(--c5) !important; }
+
+input:focus, textarea:focus { border-color: var(--c5) !important; box-shadow: 0 0 10px rgba(143,93,32,0.25) !important; }
+
+/* Small adjustments for product cards */
+.card { border: 1px solid rgba(0,0,0,0.04); }
+.card .btn { background: var(--c6) !important; border-color: var(--c6) !important; }
+.card .btn:hover { background: var(--c5) !important; }
+
+@media (max-width: 768px) {
+  /* responsive tweaks if needed */
+}

@@ -1,0 +1,20 @@
+@keyframes slideDown {
+    from {
+        top: -24px;
+        opacity: 0;
+    }
+    to {
+        top: 0;
+        opacity: 1;
+    }
+}
+
+body {
+    position: relative;
+    animation: slideDown 0.57s ease forwards;
+    font-family: Arial, sans-serif;
+}
+
+body * {
+    font-family: Arial, sans-serif !important;
+}
