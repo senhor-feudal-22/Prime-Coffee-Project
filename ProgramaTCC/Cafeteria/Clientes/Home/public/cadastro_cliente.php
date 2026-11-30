@@ -628,9 +628,9 @@ unset($_SESSION['cadastro_erros'], $_SESSION['cadastro_old']);
                         <input type="text" name="nome" id="nome" placeholder="Seu nome completo" maxlength="100" value="<?= htmlspecialchars((string) ($dadosCadastro['nome'] ?? ''), ENT_QUOTES, 'UTF-8') ?>" required>
                     </div>
 
-                    <!-- E-MAIL -->
+                    <!-- GMAIL -->
                     <div class="campo">
-                        <label for="gmail">E-mail</label>
+                        <label for="gmail">Gmail</label>
                         <input type="gmail" name="gmail" id="gmail" placeholder="seu@gmail.com" maxlength="100" value="<?= htmlspecialchars((string) ($dadosCadastro['gmail'] ?? ''), ENT_QUOTES, 'UTF-8') ?>" required>
                     </div>
 

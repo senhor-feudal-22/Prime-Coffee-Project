@@ -116,8 +116,8 @@
 
     <form action="ProcessarLogin.php" method="post">
         <div class="form-group">
-            <label for="email"><strong>E-mail:</strong></label>
-            <input type="email" id="email" name="email" placeholder="seu.email@dominio.com" required autofocus>
+            <label for="gmail"><strong>Gmail:</strong></label>
+            <input type="gmail" id="gmail" name="gmail" placeholder="seu.gmail@dominio.com" required autofocus>
         </div>
 
         <div class="form-group">

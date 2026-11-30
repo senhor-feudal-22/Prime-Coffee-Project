@@ -203,7 +203,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         <input type="text" class="form-control" name="nome" value="<?= htmlspecialchars($cliente['nome'], ENT_QUOTES, 'UTF-8') ?>" required>
                     </div>
                     <div class="col-md-6">
-                        <label class="form-label">E-mail</label>
+                        <label class="form-label">Gmail</label>
                         <input type="gmail" class="form-control" name="gmail" value="<?= htmlspecialchars($cliente['gmail'], ENT_QUOTES, 'UTF-8') ?>" required>
                     </div>
                     <div class="col-md-6">

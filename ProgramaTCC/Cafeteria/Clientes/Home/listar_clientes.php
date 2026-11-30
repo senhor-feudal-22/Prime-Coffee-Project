@@ -242,7 +242,7 @@ $clientes = $stmt->fetchAll();
                         <tr>
                             <th>ID</th>
                             <th>Nome</th>
-                            <th>E-mail</th>
+                            <th>Gmail</th>
                             <th>Telefone / WhatsApp</th>
                             <th>CPF</th>
                             <th class="text-center">Ações</th>

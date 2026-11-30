@@ -12,5 +12,5 @@ if (!isset($_SESSION['logado']) || $_SESSION['logado'] !== true) {
 // Você pode acessar as informações da sessão:
 // $_SESSION['id'] - ID do funcionário
 // $_SESSION['nome'] - Nome do funcionário
-// $_SESSION['email'] - Email
+// $_SESSION['gmail'] - Gmail
 ?>

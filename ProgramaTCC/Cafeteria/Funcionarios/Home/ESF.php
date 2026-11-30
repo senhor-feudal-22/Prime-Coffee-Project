@@ -15,7 +15,7 @@ require_once __DIR__ . '/../../../sql/conecta.php';
 $ID_FUNCIONARIO      = $_POST['ID_FUNCIONARIO'] ?? null;
 $NOME_FUNCIONARIO    = $_POST['NOME_FUNCIONARIO'] ?? '';
 $TELEFONE_FUNCIONARIO = $_POST['TELEFONE_FUNCIONARIO'] ?? '';
-$EMAIL_FUNCIONARIO   = $_POST['EMAIL_FUNCIONARIO'] ?? '';
+$GMAIL_FUNCIONARIO   = $_POST['GMAIL_FUNCIONARIO'] ?? '';
 $SENHA_FUNCIONARIO   = $_POST['SENHA_FUNCIONARIO'] ?? '';
 $CPF_FUNCIONARIO     = $_POST['CPF_FUNCIONARIO'] ?? '';
 $CARGO               = $_POST['CARGO'] ?? '';
@@ -31,7 +31,7 @@ try {
     $sql = "UPDATE FUNCIONARIOS SET 
             NOME_FUNCIONARIO = :nome, 
             TELEFONE_FUNCIONARIO = :telefone, 
-            EMAIL_FUNCIONARIO = :email, 
+            GMAIL_FUNCIONARIO = :gmail,
             SENHA_FUNCIONARIO = :senha, 
             CPF_FUNCIONARIO = :cpf, 
             CARGO = :cargo, 
@@ -44,7 +44,7 @@ try {
     $stmt->bindParam(':id',       $ID_FUNCIONARIO);
     $stmt->bindParam(':nome',     $NOME_FUNCIONARIO);
     $stmt->bindParam(':telefone', $TELEFONE_FUNCIONARIO); 
-    $stmt->bindParam(':email',    $EMAIL_FUNCIONARIO);
+    $stmt->bindParam(':gmail',    $GMAIL_FUNCIONARIO);
     $stmt->bindParam(':senha',    $SENHA_FUNCIONARIO);
     $stmt->bindParam(':cpf',      $CPF_FUNCIONARIO);
     $stmt->bindParam(':cargo',    $CARGO);

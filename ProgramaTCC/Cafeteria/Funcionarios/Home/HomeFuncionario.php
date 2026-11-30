@@ -231,7 +231,7 @@ if (!isset($_SESSION['logado']) || $_SESSION['logado'] !== true) {
         <!-- Info do usuário -->
         <div class="info-user">
             <p>
-                <span>Email:</span> <?php echo htmlspecialchars($_SESSION['email'] ?? 'N/A'); ?><br>
+                <span>Gmail:</span> <?php echo htmlspecialchars($_SESSION['gmail'] ?? 'N/A'); ?><br>
                 <span>Cargo:</span> <?php echo htmlspecialchars(ucfirst($_SESSION['cargo'] ?? 'N/A')); ?><br>
                 <span>ID:</span> <?php echo htmlspecialchars($_SESSION['id'] ?? 'N/A'); ?>
             </p>
@@ -273,7 +273,7 @@ if (!isset($_SESSION['logado']) || $_SESSION['logado'] !== true) {
                         </a>
 
                         <a href="../../produto/GraficoPizza.php" class="menu-card">
-                            <h3>🥧 Gráfico de Pedidos</h3>
+                            <h3>🗂️ Relatório de Pedidos</h3>
                             <p>Visualize a distribuição dos pedidos por status</p>
                         </a>
 

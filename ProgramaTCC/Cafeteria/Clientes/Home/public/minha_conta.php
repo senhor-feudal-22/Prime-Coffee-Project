@@ -80,7 +80,7 @@ $errorMessage = $errorMessages[$errorCode] ?? '';
             <?php endif; ?>
         </div>
         <p class="mb-1"><strong>Nome: <?= htmlspecialchars((string) $customer['nome'], ENT_QUOTES, 'UTF-8') ?></p></strong>
-        <p class="mb-0"><strong>E-mail: <?= htmlspecialchars((string) $customer['gmail'], ENT_QUOTES, 'UTF-8') ?></p></strong>
+        <p class="mb-0"><strong>Gmail: <?= htmlspecialchars((string) $customer['gmail'], ENT_QUOTES, 'UTF-8') ?></p></strong>
         <p class="mb-1"><strong>Telefone: <?= htmlspecialchars((string) $customer['telefone'], ENT_QUOTES, 'UTF-8') ?></p></strong>
     </section>
 

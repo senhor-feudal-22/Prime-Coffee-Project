@@ -73,7 +73,7 @@ if (!empty($_FILES['foto_perfil']['name'])) {
 $erros = [];
 
 if ($nome === '')      $erros[] = 'Nome é obrigatório.';
-if ($gmail === '')     $erros[] = 'E-mail é obrigatório.';
+if ($gmail === '')     $erros[] = 'Gmail é obrigatório.';
 if ($telefone === '')  $erros[] = 'Telefone é obrigatório.';
 if ($cpf === '')       $erros[] = 'CPF é obrigatório.';
 if ($senha === '')     $erros[] = 'Senha é obrigatória.';
@@ -81,14 +81,14 @@ if ($endereco === '')  $erros[] = 'Endereço é obrigatório.';
 
 // Tamanhos (espelha VARCHAR do banco)
 if (strlen($nome) > 100)     $erros[] = 'Nome muito longo (máx. 100).';
-if (strlen($gmail) > 100)    $erros[] = 'E-mail muito longo (máx. 100).';
+if (strlen($gmail) > 100)    $erros[] = 'Gmail muito longo (máx. 100).';
 if (strlen($telefone) > 20)  $erros[] = 'Telefone muito longo (máx. 20).';
 if (strlen($cpf) > 11)       $erros[] = 'CPF inválido (máx. 11 dígitos).';
 if (strlen($senha) > 255)    $erros[] = 'Senha muito longa.';
 if (strlen($endereco) > 90)  $erros[] = 'Endereço muito longo (máx. 90).';
 
 // Formato
-if (!filter_var($gmail, FILTER_VALIDATE_EMAIL)) $erros[] = 'E-mail inválido.';
+if (!filter_var($gmail, FILTER_VALIDATE_EMAIL)) $erros[] = 'Gmail inválido.';
 if (strlen($senha) < 6) $erros[] = 'Senha deve ter no mínimo 6 caracteres.';
 
 // ── Se houver erros, volta ao formulário ──
@@ -109,7 +109,7 @@ try {
     $stmt = $conn->prepare('SELECT id FROM clientes WHERE gmail = ? LIMIT 1');
     $stmt->execute([$gmail]);
     if ($stmt->fetch()) {
-        $_SESSION['cadastro_erros'] = ['Este e-mail já está cadastrado.'];
+        $_SESSION['cadastro_erros'] = ['Este gmail já está cadastrado.'];
         $_SESSION['cadastro_old'] = [
             'nome' => $nome, 'gmail' => $gmail, 'telefone' => $telefone,
             'cpf' => $_POST['cpf'] ?? '', 'endereco' => $endereco,

@@ -65,8 +65,8 @@
             </div>
             
             <div style="margin-bottom: 12px;">
-                <label style="font-weight: bold; color: #5d3a1a;">Email:</label><br>
-                <input type="email" name="EMAIL_FUNCIONARIO" value="<?php echo htmlspecialchars($result['EMAIL_FUNCIONARIO'] ?? '', ENT_QUOTES); ?>"
+                <label style="font-weight: bold; color: #5d3a1a;">Gmail:</label><br>
+                <input type="gmail" name="GMAIL_FUNCIONARIO" value="<?php echo htmlspecialchars($result['GMAIL_FUNCIONARIO'] ?? '', ENT_QUOTES); ?>"
                 style="width: 100%; border: 1px solid #ccc; border-radius: 5px; padding: 5px;">
             </div>
 

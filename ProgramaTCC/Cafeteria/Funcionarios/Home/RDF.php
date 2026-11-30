@@ -19,7 +19,7 @@ if (($_POST['aceita_termos'] ?? '') !== '1') {
 
 $nomeFuncionario = trim($_POST['NomeF'] ?? $_POST['nome'] ?? $_POST['nome_funcionario'] ?? '');
 $celular = trim($_POST['Celular'] ?? $_POST['telefone'] ?? $_POST['telefone_funcionario'] ?? '');
-$email = trim($_POST['Email'] ?? $_POST['email'] ?? '');
+$gmail = trim($_POST['gmail'] ?? $_POST['gmail'] ?? '');
 $senha = $_POST['Senha'] ?? $_POST['senha'] ?? '';
 $cpf = preg_replace('/\D+/', '', trim($_POST['cpf'] ?? $_POST['CPF'] ?? $_POST['cpf_funcionario'] ?? ''));
 $cargo = trim($_POST['Cargo'] ?? $_POST['cargo'] ?? '');
@@ -35,15 +35,15 @@ try {
 
     $stmt = $conn->prepare(
         'INSERT INTO funcionarios
-            (NOME_FUNCIONARIO, TELEFONE_FUNCIONARIO, EMAIL_FUNCIONARIO,
+            (NOME_FUNCIONARIO, TELEFONE_FUNCIONARIO, GMAIL_FUNCIONARIO,
              SENHA_FUNCIONARIO, CPF_FUNCIONARIO, CARGO, HEC, STATUS)
-         VALUES (:nome, :telefone, :email, :senha, :cpf, :cargo, :hec, :status)'
+         VALUES (:nome, :telefone, :gmail, :senha, :cpf, :cargo, :hec, :status)'
     );
 
     $stmt->execute([
         ':nome' => $nomeFuncionario,
         ':telefone' => $celular,
-        ':email' => $email,
+        ':gmail' => $gmail,
         ':senha' => $senha,
         ':cpf' => $cpf,
         ':cargo' => $cargo,

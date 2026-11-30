@@ -41,7 +41,7 @@ try {
     $conn->beginTransaction();
 
     $requestStmt = $conn->prepare(
-        'SELECT id, nome, email, assunto, status
+        'SELECT id, nome, gmail, assunto, status
          FROM suporte_solicitacoes
          WHERE id = ?
          FOR UPDATE'
@@ -54,8 +54,8 @@ try {
     if ($request['status'] !== 'Pendente') {
         throw new RuntimeException('A solicitação já foi respondida.');
     }
-    if (!filter_var($request['email'], FILTER_VALIDATE_EMAIL)) {
-        throw new RuntimeException('O endereço de e-mail da solicitação é inválido.');
+    if (!filter_var($request['gmail'], FILTER_VALIDATE_EMAIL)) {
+        throw new RuntimeException('O endereço de gmail da solicitação é inválido.');
     }
 
     $historyStmt = $conn->prepare(
@@ -99,7 +99,7 @@ try {
     $mail->Timeout = 15;
     $mail->CharSet = PHPMailer::CHARSET_UTF8;
     $mail->setFrom($smtpFrom, $smtpFromName);
-    $mail->addAddress((string) $request['email'], (string) $request['nome']);
+    $mail->addAddress((string) $request['gmail'], (string) $request['nome']);
     $mail->isHTML(true);
 
     $safeName = htmlspecialchars((string) $request['nome'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');

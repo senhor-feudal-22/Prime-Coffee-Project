@@ -50,8 +50,8 @@
                 </div>
 
                 <div>
-                    <label><strong>E-mail:</strong></label>
-                    <input type="email" name="Email" id="Email" placeholder="exemplo@dominio.com">
+                    <label><strong>Gmail:</strong></label>
+                    <input type="gmail" name="Gmail" id="Gmail" placeholder="exemplo@dominio.com">
                 </div>
 
                 <div>

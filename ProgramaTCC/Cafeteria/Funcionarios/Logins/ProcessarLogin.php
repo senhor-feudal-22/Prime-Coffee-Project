@@ -10,28 +10,28 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     exit;
 }
 
-$email = trim($_POST['email'] ?? '');
+$gmail = trim($_POST['gmail'] ?? '');
 $senha = $_POST['senha'] ?? '';
 
 // Validações básicas
-if (empty($email) || empty($senha)) {
-    header("Location: ../home/LoginFuncionario.php?erro=" . urlencode("E-mail e senha são obrigatórios"));
+if (empty($gmail) || empty($senha)) {
+    header("Location: ../home/LoginFuncionario.php?erro=" . urlencode("Gmail e senha são obrigatórios"));
     exit;
 }
 
 try {
-    // Buscar funcionário pelo e-mail
-    $sql = "SELECT ID_FUNCIONARIO, NOME_FUNCIONARIO, EMAIL_FUNCIONARIO, SENHA_FUNCIONARIO, CARGO, STATUS 
+    // Buscar funcionário pelo gmail
+    $sql = "SELECT ID_FUNCIONARIO, NOME_FUNCIONARIO, GMAIL_FUNCIONARIO, SENHA_FUNCIONARIO, CARGO, STATUS
             FROM FUNCIONARIOS 
-            WHERE EMAIL_FUNCIONARIO = :email";
+            WHERE GMAIL_FUNCIONARIO = :gmail";
     
     $stmt = $conn->prepare($sql);
-    $stmt->bindParam(':email', $email);
+    $stmt->bindParam(':gmail', $gmail);
     $stmt->execute();
 
     // ele retorna erro se as informação for = 0
     if ($stmt->rowCount() === 0) {
-        header("Location: ../home/LoginFuncionario.php?erro=" . urlencode("E-mail ou senha incorretos"));
+        header("Location: ../home/LoginFuncionario.php?erro=" . urlencode("Gmail ou senha incorretos"));
         exit;
     }
 
@@ -45,7 +45,7 @@ try {
 
     // Verificar senha (em produção, usar password_verify com hash)
     if ($usuario['SENHA_FUNCIONARIO'] !== $senha) {
-        header("Location: ../home/LoginFuncionario.php?erro=" . urlencode("E-mail ou senha incorretos"));
+        header("Location: ../home/LoginFuncionario.php?erro=" . urlencode("Gmail ou senha incorretos"));
         exit;
     }
 
@@ -53,7 +53,7 @@ try {
     $_SESSION['logado'] = true;
     $_SESSION['id'] = $usuario['ID_FUNCIONARIO'];
     $_SESSION['nome'] = $usuario['NOME_FUNCIONARIO'];
-    $_SESSION['email'] = $usuario['EMAIL_FUNCIONARIO'];
+    $_SESSION['gmail'] = $usuario['GMAIL_FUNCIONARIO'];
     $_SESSION['cargo'] = $usuario['CARGO'];
     $_SESSION['tipo_acesso'] = 'funcionario'; // Identificar como login de funcionário
 

@@ -24,8 +24,8 @@
 
     <form action="../Logins/LogarGerente.php" method="post">
       <div class="form-group">
-        <label for="email-gerente"><strong>E-mail:</strong></label>
-        <input type="email" id="email-gerente" name="email" placeholder="E-mail" required autofocus>
+        <label for="gmail-gerente"><strong>Gmail:</strong></label>
+        <input type="gmail" id="gmail-gerente" name="gmail" placeholder="Gmail" required autofocus>
       </div>
       <div class="form-group">
         <label for="senha-gerente"><strong>Senha:</strong></label>
@@ -42,8 +42,8 @@
 
     <form action="../Logins/ProcessarLogin.php" method="post">
       <div class="form-group">
-        <label for="email-func"><strong>E-mail:</strong></label>
-        <input type="email" id="email-func" name="email" placeholder="E-mail" required>
+        <label for="gmail-func"><strong>Gmail:</strong></label>
+        <input type="gmail" id="gmail-func" name="gmail" placeholder="Gmail" required>
       </div>
       <div class="form-group">
         <label for="senha-func"><strong>Senha:</strong></label>

@@ -611,7 +611,7 @@ if (session_status() === PHP_SESSION_NONE) {
     if ($error === 'missing') {
         $errorMessage = 'Preencha todos os campos.';
     } elseif ($error === 'invalid') {
-        $errorMessage = 'E-mail ou senha inválidos.';
+        $errorMessage = 'Gmail ou senha inválidos.';
     } elseif ($error === 'unknown') {
         $errorMessage = 'Ocorreu um erro, tente novamente.';
     } else {
@@ -639,7 +639,7 @@ if (session_status() === PHP_SESSION_NONE) {
 
                 <form action="../../Processos/process_login_cliente.php" method="POST" class="login-cliente-form">
                     <div>
-                        <label for="gmail">E-mail</label>
+                        <label for="gmail">Gmail</label>
                         <input type="gmail" name="gmail" id="gmail" placeholder="seu@gmail.com" required>
                     </div>
 

@@ -81,7 +81,7 @@ $csrfToken = payment_session_token();
         button:active,.button:active{transform:translateY(1px)}
 
         .table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:10px}
-        .table{width:100%;border-collapse:separate;border-spacing:0;min-width:980px}
+        .table{width:100%;border-collapse:separate;border-spacing:0;min-width:1180px;table-layout:fixed}
         th,td{padding:14px 12px;text-align:left;border-bottom:1px solid var(--border);vertical-align:middle}
         th{color:var(--amber);font-size:13px;letter-spacing:.02em;text-transform:none;white-space:nowrap;background:rgba(33,17,7,.35)}
         tbody tr:hover td{background:rgba(242,171,59,.03)}
@@ -103,8 +103,9 @@ $csrfToken = payment_session_token();
             white-space:nowrap;
         }
         .actions{
-            display:flex;align-items:center;gap:8px;flex-wrap:wrap;
-            min-width:220px;
+            display:flex;align-items:flex-start;align-content:flex-start;
+            flex-direction:column;justify-content:center;gap:8px;
+            width:100%;min-width:0;
         }
         .actions button,.actions .button{min-height:40px;padding:8px 12px;font-size:14px}
         .actions .badge{
@@ -175,7 +176,10 @@ $csrfToken = payment_session_token();
                 <thead><tr><th>Pedido</th><th>Cliente</th><th>Valor</th><th>Pagamento</th><th>Status do pedido</th><th>Data</th><th>Ações</th></tr></thead>
                 <tbody>
                 <?php foreach ($orders as $order): ?>
-                    <?php $statusPagAtual = strtolower(trim((string) ($order['status_pagamento'] ?? ''))); ?>
+                    <?php
+                        $statusPagAtual = strtolower(trim((string) ($order['status_pagamento'] ?? '')));
+                        $statusPedidoLabel = order_status_label((string) ($order['status'] ?? ''));
+                    ?>
                     <tr>
                         <td>#<?= (int) $order['id'] ?></td>
                         <td><?= htmlspecialchars($order['cliente_nome'], ENT_QUOTES, 'UTF-8') ?></td>
@@ -184,9 +188,12 @@ $csrfToken = payment_session_token();
                             <span class="badge"><?= htmlspecialchars(payment_status_label((string) $order['status_pagamento']), ENT_QUOTES, 'UTF-8') ?></span><br>
                             <small><?= htmlspecialchars((string) $order['forma_pagamento'], ENT_QUOTES, 'UTF-8') ?></small>
                         </td>
-                        <td><?= htmlspecialchars(order_status_label((string) $order['status']), ENT_QUOTES, 'UTF-8') ?></td>
+                        <td><?= htmlspecialchars($statusPedidoLabel, ENT_QUOTES, 'UTF-8') ?></td>
                         <td><?= htmlspecialchars(date('d/m/Y H:i', strtotime($order['data_pedido'])), ENT_QUOTES, 'UTF-8') ?></td>
                         <td class="actions">
+                            <?php if ($statusPedidoLabel === 'Concluído'): ?>
+                                <span class="badge" role="status">Produto entregue</span>
+                            <?php endif; ?>
                             <?php if ($order['forma_pagamento'] === PIX_MANUAL_METHOD && $statusPagAtual !== 'pago' && !in_array($order['status'], ['Cancelado', 'Entregue'], true)): ?>
                                 <button type="button" onclick="confirmPixPayment(<?= (int) $order['id'] ?>)">Confirmar pagamento (baixa manual)</button>
                             <?php endif; ?>

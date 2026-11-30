@@ -33,7 +33,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             try {
                 $stmt = $conn->prepare('INSERT INTO suporte_solicitacoes (nome, gmail, assunto, mensagem) VALUES (:nome, :gmail, :assunto, :mensagem)');
                 $stmt->execute([':nome' => $name, ':gmail' => $gmail, ':assunto' => $subject, ':mensagem' => $message]);
-                $feedback = 'Mensagem enviada. Nossa equipe retornará pelo e-mail informado.';
+                $feedback = 'Mensagem enviada. Nossa equipe retornará pelo gmail informado.';
                 $_SESSION['support_csrf'] = bin2hex(random_bytes(32));
             } catch (PDOException $exception) {
                 error_log('Prime Coffee support submission failed: ' . $exception->getMessage());
@@ -72,7 +72,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <input type="hidden" name="csrf_token" value="<?= htmlspecialchars((string) $_SESSION['support_csrf'], ENT_QUOTES, 'UTF-8') ?>">
                 <label class="cart-theme-label" for="nome">Nome</label>
                 <input class="cart-theme-input" id="nome" name="nome" maxlength="150" autocomplete="name" required>
-                <label class="cart-theme-label" for="gmail">E-mail</label>
+                <label class="cart-theme-label" for="gmail">Gmail</label>
                 <input class="cart-theme-input" id="gmail" name="gmail" type="gmail" maxlength="190" autocomplete="gmail" required>
                 <label class="cart-theme-label" for="assunto">Assunto</label>
                 <input class="cart-theme-input" id="assunto" name="assunto" maxlength="200" required>

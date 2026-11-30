@@ -25,7 +25,7 @@ if (!in_array($statusFilter, $allowedStatuses, true)) {
     $statusFilter = '';
 }
 
-$sql = "SELECT s.id, s.nome, s.email, s.assunto, s.mensagem, s.status, s.criado_em,
+$sql = "SELECT s.id, s.nome, s.gmail, s.assunto, s.mensagem, s.status, s.criado_em,
                r.resposta, r.respondido_em, r.atendente_id, f.NOME_FUNCIONARIO AS atendente_nome
         FROM suporte_solicitacoes s
         LEFT JOIN (
@@ -52,7 +52,7 @@ $csrfToken = payment_session_token();
 $feedback = '';
 $feedbackKind = '';
 if (isset($_GET['sucesso'])) {
-    $feedback = 'Resposta enviada por e-mail e solicitação atualizada.';
+    $feedback = 'Resposta enviada por gmail e solicitação atualizada.';
     $feedbackKind = 'success';
 } elseif (isset($_GET['erro'])) {
     $feedback = 'Não foi possível enviar a resposta. Verifique a mensagem e tente novamente.';
@@ -267,7 +267,7 @@ if (isset($_GET['sucesso'])) {
     <header class="support-header">
         <div>
             <h1>Solicitações de suporte</h1>
-            <p>Consulte as mensagens recebidas e responda ao solicitante por e-mail.</p>
+            <p>Consulte as mensagens recebidas e responda ao solicitante por gmail.</p>
         </div>
         <div class="support-header__actions">
             <span class="support-count"><?= count($solicitacoes) ?> chamado(s)</span>
@@ -307,7 +307,7 @@ if (isset($_GET['sucesso'])) {
                     <div class="support-card__top">
                         <div>
                             <h2>#<?= (int) $solicitacao['id'] ?> — <?= htmlspecialchars((string) $solicitacao['assunto'], ENT_QUOTES, 'UTF-8') ?></h2>
-                            <div class="support-card__meta"><?= htmlspecialchars((string) $solicitacao['nome'], ENT_QUOTES, 'UTF-8') ?> · <?= htmlspecialchars((string) $solicitacao['email'], ENT_QUOTES, 'UTF-8') ?></div>
+                            <div class="support-card__meta"><?= htmlspecialchars((string) $solicitacao['nome'], ENT_QUOTES, 'UTF-8') ?> · <?= htmlspecialchars((string) $solicitacao['gmail'], ENT_QUOTES, 'UTF-8') ?></div>
                         </div>
                         <span class="support-badge <?= $respondida ? 'support-badge--answered' : 'support-badge--pending' ?>"><?= $respondida ? 'Respondido' : 'Pendente' ?></span>
                     </div>

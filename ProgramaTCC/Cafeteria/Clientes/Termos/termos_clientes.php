@@ -22,7 +22,7 @@
                 <p>Estes termos regulam a criação e o uso de uma conta e dos recursos digitais da Prime Coffee. Ao criar uma conta ou utilizar esses recursos, o cliente declara que leu e compreendeu as condições abaixo.</p>
 
                 <h2>1. Conta e informações fornecidas</h2>
-                <p>O cliente deve fornecer informações corretas e mantê-las atualizadas. Os dados solicitados no cadastro, como nome, e-mail, telefone, CPF e endereço, são utilizados para identificar a conta, permitir o atendimento e viabilizar as funcionalidades e pedidos realizados no sistema. A foto de perfil é opcional.</p>
+                <p>O cliente deve fornecer informações corretas e mantê-las atualizadas. Os dados solicitados no cadastro, como nome, gmail, telefone, CPF e endereço, são utilizados para identificar a conta, permitir o atendimento e viabilizar as funcionalidades e pedidos realizados no sistema. A foto de perfil é opcional.</p>
                 <p>O cliente é responsável por manter suas credenciais em sigilo e por atividades realizadas em sua conta. Em caso de suspeita de uso indevido, deve comunicar a cafeteria pelos canais oficiais de atendimento.</p>
 
                 <h2>2. Pedidos e uso do sistema</h2>
