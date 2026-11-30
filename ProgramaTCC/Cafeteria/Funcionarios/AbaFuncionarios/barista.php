@@ -42,18 +42,6 @@ $pedidos = is_array($pedidos) ? $pedidos : [];
             flex-direction: column; 
         }
 
-        body::after {
-            content: '';
-            position: fixed;
-            top: 25%;
-            right: -6%;
-            width: 400px;
-            height: 400px;
-            background: radial-gradient(circle, rgba(242,171,59,0.05) 0%, transparent 70%);
-            pointer-events: none;
-            z-index: 0;
-        }
-
         /* =========================================
            CABEÇALHO
            ========================================= */
@@ -144,20 +132,6 @@ $pedidos = is_array($pedidos) ? $pedidos : [];
             transition: all 0.3s ease;
         }
 
-        .menu-btn::after {
-            content: "";
-            position: absolute;
-            left: 18px;
-            bottom: 4px;
-            width: 0%;
-            height: 2px;
-            background: var(--caramelo);
-            transition: width 0.35s cubic-bezier(0.22,1,0.36,1);
-            border-radius: 2px;
-        }
-
-        .menu-btn:hover::after { width: calc(100% - 36px); }
-
         .menu-btn svg {
             width: 16px;
             height: 16px;
@@ -176,20 +150,6 @@ $pedidos = is_array($pedidos) ? $pedidos : [];
             position: relative;
             z-index: 1;
             padding-bottom: 60px;
-        }
-
-        .pagina::before {
-            content: '';
-            position: absolute;
-            top: 80px;
-            left: -4%;
-            width: 350px;
-            height: 350px;
-            background: radial-gradient(ellipse, rgba(242,171,59,0.04) 0%, transparent 70%);
-            border-radius: 50%;
-            pointer-events: none;
-            animation: float 10s ease-in-out infinite;
-            z-index: 0;
         }
 
         @keyframes float {
@@ -475,22 +435,12 @@ $pedidos = is_array($pedidos) ? $pedidos : [];
             overflow: hidden;
         }
 
-        .btn-pronto::before {
-            content: '';
-            position: absolute;
-            inset: 0;
-            background: linear-gradient(135deg, transparent 0%, rgba(255,255,255,0.1) 100%);
-            opacity: 0;
-            transition: opacity 0.35s ease;
-        }
-
         .btn-pronto:hover {
             transform: translateY(-2px);
             box-shadow: 0 6px 20px rgba(56,120,60,0.3);
             background: linear-gradient(135deg, rgb(72,150,76) 0%, rgb(90,170,94) 100%);
         }
 
-        .btn-pronto:hover::before { opacity: 1; }
         .btn-pronto:active { transform: translateY(0); }
         .btn-pronto svg { width: 16px; height: 16px; fill: white; }
 
@@ -604,17 +554,6 @@ $pedidos = is_array($pedidos) ? $pedidos : [];
             padding-bottom: 12px;
         }
 
-        .rodape-div h2::after,
-        .rodape-link h2::after {
-            content: '';
-            position: absolute;
-            left: 0;
-            bottom: 0;
-            width: 30px;
-            height: 2px;
-            background: var(--caramelo);
-            border-radius: 2px;
-        }
 
         .rodape-div p {
             font-size: 19px;
@@ -635,22 +574,9 @@ $pedidos = is_array($pedidos) ? $pedidos : [];
             gap: 6px;
         }
 
-        .rodape-link-item::before {
-            content: '\2192';
-            font-size: 19px;
-            opacity: 0;
-            transform: translateX(-8px);
-            transition: all 0.3s ease;
-        }
-
         .rodape-link-item:hover {
             color: var(--caramelo);
             transform: translateX(4px);
-        }
-
-        .rodape-link-item:hover::before {
-            opacity: 1;
-            transform: translateX(0);
         }
 
         .rodape-bottom {
@@ -729,19 +655,7 @@ $pedidos = is_array($pedidos) ? $pedidos : [];
                 border-bottom: none;
             }
 
-            .barista-table tbody td::before {
-                content: attr(data-label);
-                font-family: Arial, sans-serif;
-                font-size: 10px;
-                text-transform: uppercase;
-                letter-spacing: 1px;
-                color: var(--text-muted);
-                font-weight: 500;
-            }
-
             .btn-pronto { width: 100%; justify-content: center; }
-
-            .barista-table tbody td:last-child::before { display: none; }
 
             .barista-table tbody td:last-child {
                 display: block;
@@ -773,16 +687,6 @@ $pedidos = is_array($pedidos) ? $pedidos : [];
             flex-shrink: 0;
         }
 
-        .btn-acao::before {
-            content: '';
-            position: absolute;
-            inset: 0;
-            background: linear-gradient(135deg, transparent 0%, rgba(255, 255, 255, 0.15) 100%);
-            opacity: 0;
-            transition: opacity 0.3s ease;
-        }
-
-        .btn-acao:hover::before { opacity: 1; }
         .btn-acao:active { transform: translateY(0) !important; }
 
         .btn-acao svg {
@@ -795,32 +699,6 @@ $pedidos = is_array($pedidos) ? $pedidos : [];
             stroke-linejoin: round;
             position: relative;
             z-index: 1;
-        }
-
-        .btn-acao[data-tooltip]::after {
-            content: attr(data-tooltip);
-            position: absolute;
-            bottom: calc(100% + 8px);
-            left: 50%;
-            transform: translateX(-50%) translateY(4px);
-            background: var(--cafe-profundo);
-            color: var(--cream);
-            font-family: Arial, sans-serif;
-            font-size: 10px;
-            font-weight: 500;
-            letter-spacing: 0.3px;
-            padding: 5px 10px;
-            border-radius: 6px;
-            white-space: nowrap;
-            opacity: 0;
-            pointer-events: none;
-            transition: all 0.2s ease;
-            z-index: 10;
-        }
-
-        .btn-acao[data-tooltip]:hover::after {
-            opacity: 1;
-            transform: translateX(-50%) translateY(0);
         }
 
         .btn-acao--excluir {
@@ -844,7 +722,7 @@ $pedidos = is_array($pedidos) ? $pedidos : [];
 <?php include_once __DIR__ . '/../DIR_HOME/UL_GRAFICO.php'; ?>
 
     <!-- CONTEÚDO -->
-    <main class="pagina" style="background: rgb(74, 38, 12);">
+    <main class="pagina" style="background: rgb(50, 25, 8);">
         <div class="barista-container">
 
             <!-- Header -->

@@ -19,9 +19,9 @@ if (!isset($_SESSION['logado']) || $_SESSION['logado'] !== true) {
         :root {
             --cafe-profundo: rgb(74, 38, 12);
             --marrom-principal: rgb(143, 93, 32);
-            --caramelo: rgb(242, 171, 59);
+            --caramelo: rgb(50, 25, 8);
             --caramelo-glow: rgba(242, 171, 59, 0.25);
-            --fundo: #836135;
+            --fundo: rgb(50, 25, 8);
             --cream-dark: #e8e0d9;
             --text-muted: #49260c;
             --fundo-escuro: rgb(50, 25, 8);
@@ -55,15 +55,6 @@ if (!isset($_SESSION['logado']) || $_SESSION['logado'] !== true) {
             flex-direction: column;
             overflow-x: hidden;
             position: relative;
-        }
-
-        body::before {
-            content: '';
-            position: fixed;
-            inset: 0;
-            opacity: 0.035;
-            pointer-events: none;
-            z-index: 9999;
         }
 
         /* ═══════════════════════════════════════════
@@ -479,20 +470,9 @@ if (!isset($_SESSION['logado']) || $_SESSION['logado'] !== true) {
             white-space: nowrap;
         }
 
-        .status-badge::before {
-            content: '';
-            width: 6px;
-            height: 6px;
-            border-radius: 50%;
-            flex-shrink: 0;
-        }
-
         .status-badge--aprovado { color: var(--status-aprovado); background: var(--status-aprovado-bg); }
-        .status-badge--aprovado::before { background: var(--status-aprovado); box-shadow: 0 0 6px rgba(56, 120, 60, 0.4); }
         .status-badge--pendente { color: var(--status-pendente); background: var(--status-pendente-bg); }
-        .status-badge--pendente::before { background: var(--status-pendente); box-shadow: 0 0 6px rgba(200, 140, 30, 0.4); }
         .status-badge--inativo { color: var(--status-inativo); background: var(--status-inativo-bg); }
-        .status-badge--inativo::before { background: var(--status-inativo); }
 
         /* Coluna 2 — Info principal */
         .func-item__col-info {
@@ -584,16 +564,6 @@ if (!isset($_SESSION['logado']) || $_SESSION['logado'] !== true) {
             flex-shrink: 0;
         }
 
-        .btn-acao::before {
-            content: '';
-            position: absolute;
-            inset: 0;
-            background: linear-gradient(135deg, transparent 0%, rgba(255, 255, 255, 0.15) 100%);
-            opacity: 0;
-            transition: opacity 0.3s ease;
-        }
-
-        .btn-acao:hover::before { opacity: 1; }
         .btn-acao:active { transform: translateY(0) !important; }
 
         .btn-acao svg {
@@ -669,7 +639,6 @@ if (!isset($_SESSION['logado']) || $_SESSION['logado'] !== true) {
             pointer-events: none;
         }
 
-        .btn-acao--disabled::before { display: none; }
         .btn-acao--disabled[data-tooltip]::after { display: none; }
 
         /* ═══════════════════════════════════════════
@@ -778,22 +747,9 @@ if (!isset($_SESSION['logado']) || $_SESSION['logado'] !== true) {
             gap: 6px;
         }
 
-        .rodape-link-item::before {
-            content: '\2192';
-            font-size: 20px;
-            opacity: 0;
-            transform: translateX(-8px);
-            transition: all 0.3s ease;
-        }
-
         .rodape-link-item:hover {
             color: var(--caramelo);
             transform: translateX(4px);
-        }
-
-        .rodape-link-item:hover::before {
-            opacity: 1;
-            transform: translateX(0);
         }
 
         .rodape-bottom {
@@ -857,7 +813,7 @@ if (!isset($_SESSION['logado']) || $_SESSION['logado'] !== true) {
     <?php include_once __DIR__ . '/../DIR_HOME/UL_GRAFICO.php'; ?>
 
     <!-- CONTEÚDO -->
-    <main class="pagina" style="background: rgb(74, 38, 12);">
+    <main class="pagina">
         <div class="lista-container">
 
             <?php

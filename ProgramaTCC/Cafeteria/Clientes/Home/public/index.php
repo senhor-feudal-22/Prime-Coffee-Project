@@ -293,7 +293,7 @@ $cartCount = isset($_SESSION['carrinho']) ? array_sum(array_column($_SESSION['ca
         .produto-specs {
             margin-bottom: 10px;
             color: #66564a;
-            font-size: 20px;
+            font-size: 22px;
             line-height: 1.8;
         }
 
@@ -310,7 +310,7 @@ $cartCount = isset($_SESSION['carrinho']) ? array_sum(array_column($_SESSION['ca
             flex: 1;
             margin: 0 0 16px;
             color: #75685d;
-            font-size: 17px;
+            font-size: 22px;
             line-height: 1.6;
         }
 

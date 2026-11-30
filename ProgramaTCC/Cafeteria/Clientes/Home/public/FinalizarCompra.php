@@ -875,8 +875,8 @@ switch ($errorCode) {
                                     <div class="payment-option">
                                         <input type="radio" name="forma_pagamento" id="pay-pix-manual" value="PIX Manual">
                                         <label for="pay-pix-manual">
-                                            <span class="pay-icon">♦</span>
-                                            <span>PIX Manual (chave e Copia e Cola)</span>
+                                            <span class="pay-icon">❖</span>
+                                            <span>PIX</span>
                                         </label>
                                     </div>
                                     <div class="payment-option">

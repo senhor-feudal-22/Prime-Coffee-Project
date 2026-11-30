@@ -31,7 +31,7 @@ body {
     font-family: Arial, sans-serif;
     color: #333;
     min-height: 100vh;
-    background: rgb(74, 38, 12);
+    background: rgb(50, 25, 8);
     animation: slideDown 0.57s ease forwards;
 }
 
@@ -109,7 +109,7 @@ a:hover {
    
 .pagina {
     --header-height: 80px;
-    color: rgb(74, 38, 12);
+    color: rgb(50, 25, 8);
     min-height: calc(100vh - var(--header-height) - var(--footer-height));
     display: flex;
     flex-direction: column;

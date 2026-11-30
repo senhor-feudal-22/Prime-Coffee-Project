@@ -347,7 +347,7 @@ $qtd = count($pedidos);
         align-items: center;
         padding: 4px 10px;
         border-radius: 9999px;
-        font-size: 11px;
+        font-size: 15px;
         font-weight: 600;
         letter-spacing: 0.2px;
         white-space: nowrap;
@@ -458,7 +458,7 @@ $qtd = count($pedidos);
     }
 
     .pedido-data {
-        font-size: 12px;
+        font-size: 15px;
         color: var(--texto-fraco);
     }
 
@@ -569,6 +569,7 @@ $qtd = count($pedidos);
                 </div>
                 <div class="filtro-item">
                     <button type="submit" class="btn-filtrar">Filtrar</button>
+                    <a href="<?= htmlspecialchars($_SERVER['PHP_SELF'], ENT_QUOTES, 'UTF-8') ?>" class="btn-filtrar">Reset</a>
                 </div>
             </form>
 
@@ -593,7 +594,6 @@ $qtd = count($pedidos);
                         <div class="pedido-card-bottom">
                             <span class="pedido-data"><?= $p['data_pedido'] ?></span>
                             <div class="pedido-acoes">
-                                <button class="btn-acao" onclick="viewDetails(<?= $p['id'] ?>)">Detalhes</button>
                                 <?php if($canCancelOrders && $p['status'] !== 'Entregue' && $p['status'] !== 'Cancelado' && $p['status'] !== 'Solicitou Cancelamento' && !in_array($p['status_pagamento'], ['pago', 'reembolso_pendente', 'reembolso_parcial'], true)): ?>
                                     <button class="btn-acao btn-cancelar" onclick="cancelOrder(<?= $p['id'] ?>)">Cancelar</button>
                                 <!-gateway Não Funcionando-!>

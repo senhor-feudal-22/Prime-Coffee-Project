@@ -13,7 +13,7 @@ if (!isset($_SESSION['logado']) || $_SESSION['logado'] !== true) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dashboard - Prime Coffee</title>
     <link rel="stylesheet" href="/ProgramaTCC/css/estilo.css?v=<?= filemtime($_SERVER['DOCUMENT_ROOT'] . '/ProgramaTCC/css/estilo.css') ?>">
-    
+    <link rel="stylesheet" href="/ProgramaTCC/css/employee_product_links.css">
 <style>
     
         .dashboard-container {
@@ -117,15 +117,6 @@ if (!isset($_SESSION['logado']) || $_SESSION['logado'] !== true) {
             
         }
 
-        .menu-card::before {
-            content: '';
-            position: absolute;
-            inset: 0 auto 0 0;
-            width: 5px;
-            background: rgb(146, 71, 17);
-            transition: width 220ms ease, background-color 220ms ease;
-        }
-
         .menu-card:nth-child(1) { animation-delay: 0.0s; }
         .menu-card:nth-child(2) { animation-delay: 0.1s; }
         .menu-card:nth-child(3) { animation-delay: 0.2s; }
@@ -142,11 +133,6 @@ if (!isset($_SESSION['logado']) || $_SESSION['logado'] !== true) {
             border-color: rgb(143, 93, 32);
             background: #ffffff;
             transform: translateY(-4px);
-        }
-
-        .menu-card:hover::before {
-            width: 8px;
-            background: rgb(242, 171, 59);
         }
 
         .menu-card h3 {

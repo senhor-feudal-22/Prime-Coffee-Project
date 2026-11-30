@@ -46,19 +46,13 @@ $qtd = count($pedidos);
         html { scroll-behavior: smooth; }
 
         body {
-            background-color: var(--cream);
+            background-color: rgb(50, 25, 8);
             color: var(--cafe-profundo);
             min-height: 100vh;
             display: flex;
             flex-direction: column;
             overflow-x: hidden;
             position: relative;
-        }
-
-        /* grain */
-        body::before {
-            content: '';
-            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
         }
 
         /* ═══════════════════════════════════════════
@@ -170,20 +164,6 @@ $qtd = count($pedidos);
             transition: all 0.3s ease;
         }
 
-        .menu-btn::after {
-            content: "";
-            position: absolute;
-            left: 18px;
-            bottom: 4px;
-            width: 0;
-            height: 2px;
-            background: var(--caramelo);
-            border-radius: 2px;
-            transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-        }
-
-        .menu-btn:hover::after { width: calc(100% - 36px); }
-
         .menu-btn svg {
             width: 16px;
             height: 16px;
@@ -202,7 +182,7 @@ $qtd = count($pedidos);
             position: relative;
             z-index: 1;
             padding-bottom: 60px;
-            background: #836135;
+            background: rgb(50, 25, 8);
         }
 
         .entregador-container {
@@ -212,27 +192,7 @@ $qtd = count($pedidos);
             position: relative;
             z-index: 1;
         }
-
-        /* blob decorativo */
-        .entregador-container::before {
-            content: '';
-            position: absolute;
-            top: -60px;
-            right: -8%;
-            width: 360px;
-            height: 360px;
-            background: radial-gradient(ellipse, rgba(40, 100, 160, 0.045) 0%, transparent 70%);
-            border-radius: 50%;
-            pointer-events: none;
-            animation: float 10s ease-in-out infinite;
-            z-index: 0;
-        }
-
-        @keyframes float {
-            0%, 100% { transform: translateY(0) scale(1); }
-            50%      { transform: translateY(-20px) scale(1.05); }
-        }
-
+        
         /* ═══════════════════════════════════════════
            PAGE HEADER
            ═══════════════════════════════════════════ */
@@ -552,22 +512,12 @@ $qtd = count($pedidos);
             transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
-        .btn-entregue::before {
-            content: '';
-            position: absolute;
-            inset: 0;
-            background: linear-gradient(135deg, transparent 0%, rgba(255, 255, 255, 0.12) 100%);
-            opacity: 0;
-            transition: opacity 0.35s ease;
-        }
-
         .btn-entregue:hover {
             transform: translateY(-2px);
             box-shadow: 0 8px 24px var(--entrega-glow);
             background: linear-gradient(135deg, var(--entrega-light) 0%, rgb(80, 150, 210) 100%);
         }
 
-        .btn-entregue:hover::before { opacity: 1; }
         .btn-entregue:active { transform: translateY(0); }
 
         .btn-entregue svg {
@@ -780,18 +730,6 @@ $qtd = count($pedidos);
             padding-bottom: 12px;
         }
 
-        .rodape-div h2::after,
-        .rodape-link h2::after {
-            content: '';
-            position: absolute;
-            left: 0;
-            bottom: 0;
-            width: 30px;
-            height: 2px;
-            background: var(--caramelo);
-            border-radius: 2px;
-        }
-
         .rodape-div p {
             font-size: 15px;
             line-height: 1.7;
@@ -811,22 +749,9 @@ $qtd = count($pedidos);
             gap: 6px;
         }
 
-        .rodape-link-item::before {
-            content: '\2192';
-            font-size: 12px;
-            opacity: 0;
-            transform: translateX(-8px);
-            transition: all 0.3s ease;
-        }
-
         .rodape-link-item:hover {
             color: var(--caramelo);
             transform: translateX(4px);
-        }
-
-        .rodape-link-item:hover::before {
-            opacity: 1;
-            transform: translateX(0);
         }
 
         .rodape-bottom {
@@ -888,21 +813,9 @@ $qtd = count($pedidos);
                 border-bottom: none;
             }
 
-            .tabela-entregas tbody td::before {
-                content: attr(data-label);
-                    font-size: 10px;
-                text-transform: uppercase;
-                letter-spacing: 1px;
-                color: var(--text-muted);
-                font-weight: 500;
-                flex-shrink: 0;
-                margin-right: 12px;
-            }
-
             .cell-endereco { max-width: none; text-align: right; }
 
             .tabela-entregas tbody td[data-label="Ações"] { display: block; padding-top: 14px; }
-            .tabela-entregas tbody td[data-label="Ações"]::before { display: none; }
             .btn-entregue { width: 100%; justify-content: center; }
         }
 </style>
@@ -917,7 +830,7 @@ $qtd = count($pedidos);
 <?php include_once __DIR__ . '/../DIR_HOME/UL_GRAFICO.php'; ?>
 
     <!-- ═══════════════ PRODUTO ═══════════════ -->
-    <main class="pagina" style="background: rgb(74, 38, 12);">
+    <main class="pagina">
         <div class="entregador-container">
 
             <!-- Page header -->
@@ -1015,7 +928,6 @@ $qtd = count($pedidos);
                                     </td>
                                     <td data-label="Ações">
                                         <button class="btn-entregue" onclick="confirmarEntrega(<?= $p['id'] ?>)">
-                                            <svg viewBox="0 0 24 24"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                                             Confirmar Entrega
                                         </button>
                                         <button class="btn-cancelar-entrega" onclick="openCancelModal(<?= $p['id'] ?>)">

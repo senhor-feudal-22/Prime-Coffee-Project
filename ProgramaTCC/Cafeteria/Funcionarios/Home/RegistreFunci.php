@@ -1,4 +1,3 @@
-
 <?php 
     require_once __DIR__ . '/../../../sql/conecta.php';
 ?>
@@ -11,8 +10,9 @@
     <link rel="stylesheet" href="/ProgramaTCC/css/estilo.css?v=<?= filemtime($_SERVER['DOCUMENT_ROOT'] . '/ProgramaTCC/css/estilo.css') ?>">
 <link rel="stylesheet" href="/DIR_HOME/rodape.css?v=<?= filemtime($_SERVER['DOCUMENT_ROOT'] . '/DIR_HOME/rodape.css') ?>">
     <link rel="stylesheet" href="/ProgramaTCC/css/page_animation.css?v=<?= filemtime($_SERVER['DOCUMENT_ROOT'] . '/ProgramaTCC/css/page_animation.css') ?>">
+    <link rel="stylesheet" href="/ProgramaTCC/css/employee_product_links.css">
 </head>
-<body>
+<body style="background: rgb(50, 25, 8);">
 
 <?php if (!empty($_GET['erro'])): ?>
     <p style="color: #b43232; text-align: center; font-weight: bold;">

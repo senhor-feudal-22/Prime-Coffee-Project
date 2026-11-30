@@ -81,7 +81,7 @@ if (isset($_GET['sucesso'])) {
         * { box-sizing: border-box; }
         body {
             margin: 0;
-            background: var(--support-coffee);
+            background: rgb(50, 25, 8);
             color: var(--support-deep);
             font-family: Arial, sans-serif;
         }
@@ -373,5 +373,7 @@ replyForm.addEventListener('submit', (event) => {
     }
 });
 </script>
+
+<?php include_once __DIR__ . '/../DIR_HOME/Rodape.php'; ?>
 </body>
 </html>

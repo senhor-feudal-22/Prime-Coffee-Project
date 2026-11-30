@@ -319,7 +319,7 @@ foreach($cart as $it) $total += $it['price'] * $it['qty'];
         /* Price cells */
         .cart-price {
             font-family: Arial, sans-serif;
-            font-size: 20px;
+            font-size: 22px;
             color: var(--marrom-principal);
             font-weight: 500;
             white-space: nowrap;
@@ -327,7 +327,7 @@ foreach($cart as $it) $total += $it['price'] * $it['qty'];
 
         .cart-subtotal {
             font-family: Arial, sans-serif;
-            font-size: 20px;
+            font-size: 22px;
             color: var(--cafe-profundo);
             text-align: right;
             white-space: nowrap;
@@ -338,7 +338,7 @@ foreach($cart as $it) $total += $it['price'] * $it['qty'];
             width: 72px;
             text-align: center;
             font-family: Arial, sans-serif;
-            font-size: 20px;
+            font-size: 22   px;
             font-weight: 500;
             color: var(--cafe-profundo);
             border: 2px solid var(--cream-dark);
