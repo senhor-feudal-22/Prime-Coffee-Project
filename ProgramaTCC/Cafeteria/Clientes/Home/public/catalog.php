@@ -26,6 +26,7 @@ $produtos = $stmt->fetchAll();
       $onSale = (bool)$p['status_promocao'] && $p['preco_promocional']>0;
       $price = $onSale ? $p['preco_promocional'] : $p['preco_normal'];
       $discount = $onSale ? round(100 - ($p['preco_promocional'] / $p['preco_normal']*100)) : 0;
+      $stock = $p['estoque'] === null ? null : max(0, (int) $p['estoque']);
     ?>
       <div class="col-sm-6 col-md-4">
         <div class="card h-100">
@@ -42,8 +43,8 @@ $produtos = $stmt->fetchAll();
               Marca: <?=htmlspecialchars($p['marca']?:'-')?> • Modelo: <?=htmlspecialchars($p['modelo']?:'-')?>
             </p>
             <p class="mb-1 small">Cor: <?=htmlspecialchars($p['cor']?:'-')?> • Capacidade: <?=htmlspecialchars($p['capacidade']?:'-')?></p>
-            <p class="mb-2 small <?= (int)$p['estoque'] > 0 ? 'text-success' : 'text-danger' ?>">
-              <?= (int)$p['estoque'] > 0 ? 'Disponível: ' . (int)$p['estoque'] . ' un.' : 'Produto esgotado' ?>
+            <p class="mb-2 small <?= $stock === null || $stock > 0 ? 'text-success' : 'text-danger' ?>">
+              <?= $stock === null ? 'Disponível · Preparado na hora' : ($stock > 0 ? 'Disponível: ' . $stock . ' un.' : 'Produto esgotado') ?>
             </p>
             <p class="mt-2 mb-3 text-truncate"><?=htmlspecialchars($p['descricao']?:'')?></p>
 
@@ -62,8 +63,8 @@ $produtos = $stmt->fetchAll();
             <div class="mt-auto">
               <form method="post" action="../../Processos/add_to_cart.php" class="d-flex gap-2" onsubmit="return addToCartAjax(event, <?= (int)$p['id'] ?>)">
                 <input type="hidden" name="id" value="<?= (int)$p['id'] ?>">
-                <input type="number" id="qty-<?= (int)$p['id'] ?>" name="qty" value="1" min="1" max="<?= (int)$p['estoque'] ?>" step="1" inputmode="numeric" class="form-control form-control-sm" style="width:80px" <?= (int)$p['estoque'] === 0 ? 'disabled' : '' ?>>
-                <button class="btn btn-primary btn-sm" <?= (int)$p['estoque'] === 0 ? 'disabled' : '' ?>>Adicionar ao Carrinho</button>
+                <input type="number" id="qty-<?= (int)$p['id'] ?>" name="qty" value="1" min="1" <?= $stock !== null ? 'max="' . $stock . '"' : '' ?> step="1" inputmode="numeric" class="form-control form-control-sm" style="width:80px" <?= $stock === 0 ? 'disabled' : '' ?>>
+                <button class="btn btn-primary btn-sm" <?= $stock === 0 ? 'disabled' : '' ?>>Adicionar ao Carrinho</button>
               </form>
                             </div>
             </div>

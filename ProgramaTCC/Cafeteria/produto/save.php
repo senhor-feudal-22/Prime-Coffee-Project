@@ -15,12 +15,43 @@ $marca = trim($_POST['marca'] ?? '');
 $modelo = trim($_POST['modelo'] ?? '');
 $cor = trim($_POST['cor'] ?? '');
 $capacidade = trim($_POST['capacidade'] ?? '');
-$estoque = max(0, (int)($_POST['estoque'] ?? 0));
+$estoqueIndefinido = isset($_POST['estoque_indefinido']);
+$estoqueInput = $_POST['estoque'] ?? null;
+$estoque = null;
+if (!$estoqueIndefinido) {
+    $estoque = filter_var($estoqueInput, FILTER_VALIDATE_INT, ['options' => ['min_range' => 0]]);
+    if ($estoque === false) {
+        http_response_code(422);
+        exit('Informe um estoque válido ou marque a opção de quantidade indefinida.');
+    }
+}
+$qntBolso = null;
+if ($action === 'create') {
+    $qntBolsoInput = $_POST['qnt_bolso'] ?? '';
+    $qntBolso = $qntBolsoInput === ''
+        ? null
+        : filter_var($qntBolsoInput, FILTER_VALIDATE_INT, ['options' => ['min_range' => 0]]);
+    if ($qntBolso === false) {
+        http_response_code(422);
+        exit('Informe uma quantidade de bolso válida.');
+    }
+}
+$categoriaId = filter_var($_POST['categoria_id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+if ($categoriaId === false || $categoriaId === null) {
+    http_response_code(422);
+    exit('Selecione uma categoria válida.');
+}
+$categoryCheck = $conn->prepare('SELECT id FROM categorias WHERE id = ?');
+$categoryCheck->execute([$categoriaId]);
+if (!$categoryCheck->fetchColumn()) {
+    http_response_code(422);
+    exit('A categoria selecionada não existe.');
+}
 $preco_normal = (float)($_POST['preco_normal'] ?? 0);
 $preco_promocional = ($_POST['preco_promocional']!=='') ? (float)$_POST['preco_promocional'] : null;
 $status = isset($_POST['status_promocao']) ? 1 : 0;
 $descricao = $_POST['descricao'] ?? '';
-$imagem_url = null;
+$imagem_url = '';
 
 if(!empty($_FILES['imagem']['tmp_name'])){
     $ext = pathinfo($_FILES['imagem']['name'], PATHINFO_EXTENSION);
@@ -33,8 +64,8 @@ if(!empty($_FILES['imagem']['tmp_name'])){
 }
 
 if($action==='create'){
-    $stmt = $conn->prepare("INSERT INTO produtos (nome,marca,modelo,cor,capacidade,estoque,preco_normal,preco_promocional,status_promocao,imagem_url,descricao) VALUES (?,?,?,?,?,?,?,?,?,?,?)");
-    $stmt->execute([$nome,$marca,$modelo,$cor,$capacidade,$estoque,$preco_normal,$preco_promocional,$status,$imagem_url,$descricao]);
+    $stmt = $conn->prepare("INSERT INTO produtos (nome,marca,modelo,cor,capacidade,estoque,qnt_bolso,categoria_id,preco_normal,preco_promocional,status_promocao,imagem_url,descricao) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)");
+    $stmt->execute([$nome,$marca,$modelo,$cor,$capacidade,$estoque,$qntBolso,$categoriaId,$preco_normal,$preco_promocional,$status,$imagem_url,$descricao]);
 
     $produtoId = (int)$conn->lastInsertId();
     $dadosNovos = [
@@ -45,6 +76,9 @@ if($action==='create'){
         'cor' => $cor,
         'capacidade' => $capacidade,
         'estoque' => $estoque,
+        'quantidade' => $estoque,
+        'qnt_bolso' => $qntBolso,
+        'categoria_id' => $categoriaId,
         'preco_normal' => $preco_normal,
         'preco_promocional' => $preco_promocional,
         'status_promocao' => $status,
@@ -59,11 +93,11 @@ if($action==='create'){
     $dadosAnteriores = $antes->fetch(PDO::FETCH_ASSOC) ?: [];
 
     if($imagem_url){
-        $stmt = $conn->prepare("UPDATE produtos SET nome=?,marca=?,modelo=?,cor=?,capacidade=?,estoque=?,preco_normal=?,preco_promocional=?,status_promocao=?,imagem_url=?,descricao=? WHERE id=?");
-        $stmt->execute([$nome,$marca,$modelo,$cor,$capacidade,$estoque,$preco_normal,$preco_promocional,$status,$imagem_url,$descricao,$id]);
+        $stmt = $conn->prepare("UPDATE produtos SET nome=?,marca=?,modelo=?,cor=?,capacidade=?,estoque=?,categoria_id=?,preco_normal=?,preco_promocional=?,status_promocao=?,imagem_url=?,descricao=? WHERE id=?");
+        $stmt->execute([$nome,$marca,$modelo,$cor,$capacidade,$estoque,$categoriaId,$preco_normal,$preco_promocional,$status,$imagem_url,$descricao,$id]);
     } else {
-        $stmt = $conn->prepare("UPDATE produtos SET nome=?,marca=?,modelo=?,cor=?,capacidade=?,estoque=?,preco_normal=?,preco_promocional=?,status_promocao=?,descricao=? WHERE id=?");
-        $stmt->execute([$nome,$marca,$modelo,$cor,$capacidade,$estoque,$preco_normal,$preco_promocional,$status,$descricao,$id]);
+        $stmt = $conn->prepare("UPDATE produtos SET nome=?,marca=?,modelo=?,cor=?,capacidade=?,estoque=?,categoria_id=?,preco_normal=?,preco_promocional=?,status_promocao=?,descricao=? WHERE id=?");
+        $stmt->execute([$nome,$marca,$modelo,$cor,$capacidade,$estoque,$categoriaId,$preco_normal,$preco_promocional,$status,$descricao,$id]);
     }
 
     $depois = $conn->prepare("SELECT * FROM produtos WHERE id=?");

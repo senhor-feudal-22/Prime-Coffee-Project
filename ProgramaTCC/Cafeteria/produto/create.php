@@ -1,5 +1,7 @@
 <?php
 // form simples aponta para save.php
+require_once __DIR__ . '/../../sql/conecta.php';
+$categories = $conn->query('SELECT id, nome FROM categorias WHERE ativo = 1 ORDER BY ordem ASC, id ASC')->fetchAll(PDO::FETCH_ASSOC);
 ?>
 <!doctype html>
 <html lang="pt-br">

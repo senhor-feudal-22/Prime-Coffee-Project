@@ -59,7 +59,7 @@ try {
             throw new RuntimeException('PRODUTO_NAO_ENCONTRADO');
         }
 
-        if ($quantity > (int) $product['estoque']) {
+        if ($product['estoque'] !== null && $quantity > (int) $product['estoque']) {
             throw new RuntimeException('ESTOQUE_INSUFICIENTE');
         }
 

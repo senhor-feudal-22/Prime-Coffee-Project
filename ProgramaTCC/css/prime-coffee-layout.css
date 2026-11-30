@@ -1,0 +1,546 @@
+/* Identidade visual compartilhada das telas do Prime Coffee. */
+:root {
+    --pc-wood-dark: #1d100a;
+    --pc-coffee: #2b1810;
+    --pc-roast: #24130b;
+    --pc-brown: #6b3e1e;
+    --pc-cream: #f6efe6;
+    --pc-sand: #e8d8be;
+    --pc-ivory: #fbf8f3;
+    --pc-caramel: #d4943a;
+    --pc-caramel-light: #e3a74f;
+    --pc-ink: #2b1810;
+    --pc-muted: #806b5a;
+    --pc-border: rgba(43, 24, 16, .14);
+    --pc-shadow: 0 10px 28px rgba(18, 9, 4, .18);
+}
+
+/* Painel de gestão: cabeçalhos, categorias e tabela. */
+.prime-admin {
+    min-height: 100vh;
+    background: radial-gradient(ellipse at 50% -20%, #53321d 0, var(--pc-wood-dark) 62%);
+    color: var(--pc-cream);
+}
+
+.prime-admin__main {
+    width: min(100% - 32px, 1240px);
+    padding-top: 32px;
+    padding-bottom: 56px;
+}
+
+.prime-admin .categorias-admin {
+    border: 1px solid rgba(232, 216, 190, .25);
+    border-radius: 16px;
+    background: var(--pc-cream);
+    box-shadow: var(--pc-shadow);
+    color: var(--pc-ink);
+    background: #e6d5b8;
+}
+
+.prime-admin .categorias-admin__header,
+.prime-admin__products-heading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    text-align: center;
+}
+
+.prime-admin .categorias-admin__header {
+    padding: 8px 8px 18px;
+}
+
+.prime-admin__title,
+.prime-admin__subtitle,
+.prime-admin__products-title {
+    margin: 0;
+    text-align: center;
+}
+
+.prime-admin__title,
+.prime-admin__products-title {
+    color: #fff;
+    font-weight: 800;
+}
+
+.prime-admin__subtitle {
+    color: var(--pc-muted);
+}
+
+.prime-admin .btn-warning,
+.prime-storefront .cart-btn {
+    border: 0;
+    background: var(--pc-caramel);
+    color: var(--pc-wood-dark);
+    font-weight: 800;
+    box-shadow: 0 5px 14px rgba(107, 62, 30, .2);
+    transition: transform .2s ease, background-color .2s ease, box-shadow .2s ease;
+}
+
+.prime-admin .btn-warning:hover,
+.prime-storefront .cart-btn:hover {
+    transform: translateY(-2px);
+    background: var(--pc-caramel-light);
+    color: var(--pc-wood-dark);
+    box-shadow: 0 8px 18px rgba(107, 62, 30, .27);
+}
+
+.prime-admin .categoria-admin__row {
+    margin-top: 10px;
+    padding: 16px;
+    border: 1px solid var(--pc-border);
+    border-radius: 12px;
+    background: var(--pc-ivory);
+    transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease;
+}
+
+.prime-admin .categoria-admin__row:hover {
+    transform: translateY(-1px);
+    border-color: rgba(212, 148, 58, .55);
+    box-shadow: 0 5px 14px rgba(43, 24, 16, .08);
+}
+
+.prime-admin .categoria-admin__name {
+    color: var(--pc-coffee);
+    font-size: 16px;
+}
+
+.prime-admin .categoria-admin__meta {
+    color: var(--pc-muted);
+}
+
+.prime-admin__category-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-top: 7px;
+}
+
+.prime-admin__order-badge,
+.prime-admin__count-badge,
+.prime-admin .formato-badge,
+.prime-admin .categoria-status {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 10px;
+    border: 1px solid rgba(107, 62, 30, .14);
+    border-radius: 999px;
+    background: var(--pc-sand);
+    color: var(--pc-coffee);
+    font-size: 12px;
+    font-weight: 800;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
+.prime-admin .categoria-status--inativa {
+    background: #e6e1dc;
+    color: #665c54;
+}
+
+.prime-admin .categoria-admin__actions {
+    justify-content: center;
+    gap: 8px;
+}
+
+.prime-admin .categoria-admin__arrow {
+    width: 38px;
+    height: 36px;
+    border-color: var(--pc-border);
+    border-radius: 9px;
+    background: var(--pc-ivory);
+    color: var(--pc-brown);
+    font-weight: 800;
+    transition: background-color .2s ease, transform .2s ease;
+}
+
+.prime-admin .categoria-admin__arrow:hover:not(:disabled) {
+    transform: translateY(-1px);
+    background: var(--pc-sand);
+}
+
+.prime-admin .categoria-admin__arrow:disabled {
+    cursor: not-allowed;
+    opacity: .4;
+}
+
+.prime-admin__products-heading {
+    margin: 34px 0 18px;
+}
+
+.prime-admin__table-wrap {
+    overflow: hidden;
+    border: 1px solid rgba(232, 216, 190, .25);
+    border-radius: 14px;
+    background: var(--pc-ivory);
+    box-shadow: var(--pc-shadow);
+}
+
+.prime-admin .prime-admin__table {
+    margin: 0;
+    color: var(--pc-ink);
+    --bs-table-bg: var(--pc-ivory);
+    --bs-table-color: var(--pc-ink);
+    --bs-table-hover-bg: #f2e8da;
+    --bs-table-hover-color: var(--pc-ink);
+}
+
+.prime-admin .prime-admin__table thead th {
+    padding: 14px 12px;
+    border: 0;
+    background: var(--pc-coffee);
+    color: var(--pc-ivory);
+    font-size: 12px;
+    letter-spacing: .04em;
+    white-space: nowrap;
+}
+
+.prime-admin .prime-admin__table tbody td {
+    padding: 13px 12px;
+    border-color: rgba(43, 24, 16, .09);
+    vertical-align: middle;
+}
+
+.prime-admin .prime-admin__table tbody tr {
+    transition: background-color .18s ease;
+}
+
+.prime-admin .stock-badge {
+    display: inline-block;
+    padding: 6px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.prime-admin .stock-badge--unlimited {
+    background: #e8d8be;
+    color: #53321d;
+}
+
+.prime-admin .stock-badge--available {
+    background: #d9eadb;
+    color: #285d35;
+}
+
+.prime-admin .stock-badge--low {
+    background: #f7e4bd;
+    color: #70480c;
+}
+
+.prime-admin .stock-badge--empty {
+    background: #f1d8d4;
+    color: #8a3025;
+}
+
+/* Vitrine: cabeçalho, seções e cartões com proporções consistentes. */
+.prime-storefront .vitrine-hero-inner {
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    text-align: center;
+}
+
+.prime-storefront .vitrine-hero h1 {
+    color: var(--pc-ivory);
+    font-weight: 700;
+    text-align: center;
+}
+
+.prime-storefront .vitrine-section-label {
+    justify-content: center;
+    color: var(--pc-ivory);
+    font-size: 13px;
+    letter-spacing: .14em;
+    text-align: center;
+}
+
+.prime-storefront .vitrine-section-label::before {
+    width: min(18vw, 100px);
+    height: 1px;
+    background: rgba(249, 243, 234, .5);
+    content: "";
+}
+
+.prime-storefront .vitrine-section-label::after {
+    flex: 0 1 min(18vw, 100px);
+    background: rgba(249, 243, 234, .5);
+}
+
+.prime-storefront .categoria-secao {
+    margin-bottom: 46px;
+}
+
+.prime-storefront .categoria-titulo {
+    justify-content: center;
+    color: #f9f3ea;
+    font-size: clamp(18px, 2.2vw, 25px);
+    letter-spacing: .09em;
+    text-align: center;
+}
+
+.prime-storefront .categoria-titulo::before,
+.prime-storefront .categoria-titulo::after {
+    width: min(16vw, 110px);
+    height: 1px;
+    flex: 0 1 min(16vw, 110px);
+    background: rgba(249, 243, 234, .42);
+    content: "";
+}
+
+.prime-storefront .categoria-produtos {
+    display: grid;
+    align-items: stretch;
+    gap: 22px;
+}
+
+.prime-storefront .categoria-produtos.layout-grid_3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.prime-storefront .categoria-produtos.layout-grid_4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.prime-storefront .categoria-produtos.layout-lista_horizontal {
+    grid-auto-columns: minmax(330px, 1fr);
+}
+
+.prime-storefront .categoria-produtos.layout-destaque {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.prime-storefront .categoria-produtos.layout-destaque .produto-card:only-child {
+    grid-column: 1 / -1;
+    grid-row: auto;
+}
+
+.prime-storefront .produto-card {
+    display: flex;
+    height: 100%;
+    min-width: 0;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid rgba(43, 24, 16, .55);
+    border-radius: 14px;
+    background: #e6d5b8;
+    box-shadow: 0 8px 22px rgba(15, 8, 4, .2);
+    color: var(--pc-ink);
+    transition: transform .22s ease, box-shadow .22s ease;
+}
+
+.prime-storefront .produto-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 14px 30px rgba(15, 8, 4, .3);
+}
+
+.prime-storefront .produto-img-wrap {
+    position: relative;
+    height: 220px;
+    flex: 0 0 220px;
+    overflow: hidden;
+    background: #e6d5b8;
+}
+
+.prime-storefront .badge-discount {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    z-index: 2;
+    padding: 6px 11px;
+    border: 1px solid rgba(255, 255, 255, .3);
+    border-radius: 20px;
+    background: #b3482d;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: .02em;
+    box-shadow: 0 3px 10px rgba(29, 16, 10, .2);
+}
+
+.prime-storefront .produto-imagem-fallback {
+    display: grid;
+    place-items: center;
+    color: var(--pc-brown);
+    font-size: 58px;
+    line-height: 1;
+    background:
+        radial-gradient(circle at center, rgba(212, 148, 58, .22), transparent 58%),
+        #e6d5b8;
+}
+
+.prime-storefront .produto-img-wrap img {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+}
+
+.prime-storefront .produto-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    padding: 20px;
+    color: var(--pc-ink);
+}
+
+.prime-storefront .produto-nome {
+    margin: 0 0 10px;
+    color: var(--pc-coffee);
+    font-size: 20px;
+    line-height: 1.3;
+}
+
+.prime-storefront .produto-specs {
+    margin: 0 0 10px;
+    color: #544031;
+    font-size: 14px;
+    line-height: 1.55;
+}
+
+.prime-storefront .produto-specs__row {
+    margin: 0;
+}
+
+.prime-storefront .produto-specs__row strong {
+    color: var(--pc-coffee);
+}
+
+.prime-storefront .produto-desc {
+    flex: 1;
+    margin-bottom: 14px;
+    color: #6f5d4d;
+    font-size: 14px;
+    line-height: 1.55;
+}
+
+.prime-storefront .produto-stock {
+    color: #356c43;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.prime-storefront .produto-preco-area {
+    margin-top: auto;
+}
+
+.prime-storefront .produto-preco-area .preco-original {
+    color: #77685b;
+}
+
+.prime-storefront .preco-atual {
+    color: var(--pc-brown);
+    font-size: 22px;
+}
+
+.prime-storefront .preco-atual--promo {
+    color: #a8342a;
+}
+
+.prime-storefront .produto-actions {
+    align-items: stretch;
+    margin-top: 4px;
+}
+
+.prime-storefront .qty-input {
+    min-width: 68px;
+    border-color: rgba(107, 62, 30, .35);
+    background: var(--pc-ivory);
+}
+
+.prime-storefront .btn-comprar {
+    min-height: 44px;
+    border-radius: 9px;
+    background: #6b3e1e;
+    color: #fff;
+}
+
+.prime-storefront .btn-comprar:hover {
+    background: #4a2e20;
+    color: #fff;
+}
+
+@media (max-width: 960px) {
+    .prime-storefront .categoria-produtos.layout-grid_3,
+    .prime-storefront .categoria-produtos.layout-grid_4 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .prime-admin .categoria-admin__row {
+        align-items: flex-start;
+    }
+}
+
+@media (max-width: 640px) {
+    .prime-admin__main {
+        width: min(100% - 20px, 1240px);
+        padding-top: 20px;
+    }
+
+    .prime-admin .categorias-admin {
+        padding: 18px;
+    }
+
+    .prime-admin .categorias-admin__header {
+        padding: 0 0 16px;
+    }
+
+    .prime-admin .categoria-admin__row {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .prime-admin .categoria-admin__actions {
+        justify-content: center;
+    }
+
+    .prime-admin__table-wrap {
+        overflow-x: auto;
+    }
+
+    .prime-storefront .vitrine-hero-inner {
+        align-items: center;
+    }
+
+    .prime-storefront .categoria-produtos.layout-grid_3,
+    .prime-storefront .categoria-produtos.layout-grid_4,
+    .prime-storefront .categoria-produtos.layout-destaque {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .prime-storefront .categoria-produtos.layout-lista_horizontal {
+        grid-auto-columns: minmax(82vw, 1fr);
+    }
+
+    .prime-storefront .categoria-produtos.layout-lista_horizontal .produto-card {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .prime-storefront .categoria-produtos.layout-lista_horizontal .produto-img-wrap {
+        height: 200px;
+    }
+
+    .prime-storefront .produto-img-wrap {
+        height: 200px;
+        flex-basis: 200px;
+    }
+
+    .prime-storefront .produto-actions {
+        flex-direction: row;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .prime-admin *,
+    .prime-storefront * {
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+    }
+}

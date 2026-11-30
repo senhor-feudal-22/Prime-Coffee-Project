@@ -2,8 +2,29 @@
 // public/index.php - Vitrine com AJAX add-to-cart
 session_start();
 require_once __DIR__ . '/../../../../sql/conecta.php';
-$stmt = $conn->query("SELECT id, nome, marca, modelo, cor, capacidade, estoque, preco_normal, preco_promocional, status_promocao, imagem_url, descricao FROM produtos ORDER BY id DESC");
-$produtos = $stmt->fetchAll(PDO::FETCH_ASSOC);
+header('Content-Type: text/html; charset=UTF-8');
+$stmt = $conn->query(
+    "SELECT c.id AS categoria_id, c.nome AS categoria_nome, c.formato_exibicao,
+            p.id, p.nome, p.marca, p.modelo, p.cor, p.capacidade, p.estoque,
+            p.preco_normal, p.preco_promocional, p.status_promocao, p.imagem_url, p.descricao
+     FROM categorias c
+     INNER JOIN produtos p ON p.categoria_id = c.id
+     WHERE c.ativo = 1
+     ORDER BY c.ordem ASC, c.id ASC, p.id DESC"
+);
+$menuRows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+$categorias = [];
+foreach ($menuRows as $menuRow) {
+    $categoryId = (int) $menuRow['categoria_id'];
+    if (!isset($categorias[$categoryId])) {
+        $categorias[$categoryId] = [
+            'nome' => $menuRow['categoria_nome'],
+            'formato' => $menuRow['formato_exibicao'],
+            'produtos' => [],
+        ];
+    }
+    $categorias[$categoryId]['produtos'][] = $menuRow;
+}
 $cartCount = isset($_SESSION['carrinho']) ? array_sum(array_column($_SESSION['carrinho'], 'qty')) : 0;
 ?>
 <!DOCTYPE html>
@@ -14,6 +35,7 @@ $cartCount = isset($_SESSION['carrinho']) ? array_sum(array_column($_SESSION['ca
     <title>Prime Coffee — Vitrine</title>
     <link rel="stylesheet" href="autofill.css">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="../../../../css/cardapio-categorias.css">
     <style>
         :root {
             --cafe-profundo: rgb(74, 38, 12);
@@ -203,6 +225,7 @@ $cartCount = isset($_SESSION['carrinho']) ? array_sum(array_column($_SESSION['ca
             max-width: 1200px;
             margin: 0 auto;
             padding: 40px 24px 0;
+
         }
 
         .vitrine-section-label {
@@ -396,6 +419,10 @@ $cartCount = isset($_SESSION['carrinho']) ? array_sum(array_column($_SESSION['ca
         .vitrine-empty h3 { margin: 0 0 8px; color: var(--cafe-profundo); }
         .vitrine-empty p { margin: 0; color: #75685d; }
         .rodape { margin-top: auto; }
+        .vitrine-container .categoria-titulo,
+        .vitrine-container .produto-nome,
+        .vitrine-container .produto-desc,
+        .vitrine-container .produto-stock { color: var(--marrom-escuro); }
 
         @media (max-width: 600px) {
             .cabecalho nav { padding: 10px 16px; }
@@ -496,13 +523,14 @@ $cartCount = isset($_SESSION['carrinho']) ? array_sum(array_column($_SESSION['ca
             letter-spacing: 0.3px;
         }
     </style>
+    <link rel="stylesheet" href="../../../../css/prime-coffee-layout.css">
 </head>
-<body>
+<body class="prime-storefront">
 <div class="page-shell">
     <?php include_once __DIR__ . '/../Cabecalho&UL/UL.php'; ?>
 
     <section class="vitrine-hero" aria-labelledby="vitrine-title">
-        <div class="vitrine-hero-inner">
+        <div class="vitrine-hero-inner prime-storefront__hero">
             <h1 id="vitrine-title">☕ Vitrine de Produtos</h1>
             <a class="cart-btn" href="cart.php">
                 <span aria-hidden="true">🛒</span>
@@ -512,80 +540,99 @@ $cartCount = isset($_SESSION['carrinho']) ? array_sum(array_column($_SESSION['ca
         </div>
     </section>
 
-    <main class="pagina">
-        <div class="vitrine-container">
+    <main class="pagina prime-storefront__main">
+        <div class="vitrine-container prime-storefront__container">
             <?php if (isset($_GET['conta_excluida'])): ?>
                 <p class="alert alert-success" role="status">Sua conta foi excluída com sucesso.</p>
             <?php endif; ?>
-            <div class="vitrine-section-label">Nossos produtos</div>
 
-            <?php if (empty($produtos)): ?>
+            <?php if (empty($categorias)): ?>
                 <div class="vitrine-empty">
                     <div class="icon-empty" aria-hidden="true">☕</div>
                     <h3>Nenhum produto encontrado</h3>
                     <p>Em breve novidades aqui na vitrine.</p>
                 </div>
             <?php else: ?>
-                <div class="produtos-grid">
-                    <?php foreach ($produtos as $p):
-                        $onSale = (bool)$p['status_promocao'] && $p['preco_promocional'] > 0;
-                        $discount = $onSale && $p['preco_normal'] > 0
-                            ? round(100 - ($p['preco_promocional'] / $p['preco_normal'] * 100))
-                            : 0;
-                        $estoque = max(0, (int)$p['estoque']);
-                        $img = 'https://images.unsplash.com/photo-1511920170033-f8396924c348?auto=format&fit=crop&w=800&q=60';
-                        $campoImagem = $p['imagem_url'] ?? $p['imagem'] ?? '';
-
-                        if (!empty($campoImagem)) {
-                            $imagemFormatada = str_replace('\\', '/', trim($campoImagem));
-                            if (preg_match('/^https?:\/\//i', $imagemFormatada)) {
-                                $img = $imagemFormatada;
-                            } else {
-                                $imagemRelativa = ltrim($imagemFormatada, '/');
-                                $imagemLocal = __DIR__ . '/../../../' . $imagemRelativa;
-                                if (is_file($imagemLocal)) {
-                                    $img = '../../../' . $imagemRelativa;
+                <?php foreach ($categorias as $categoryId => $category):
+                    $layout = in_array($category['formato'], ['grid_3', 'grid_4', 'lista_horizontal', 'destaque'], true)
+                        ? $category['formato']
+                        : 'grid_3';
+                ?>
+                    <section class="categoria-secao" aria-labelledby="categoria-<?= (int) $categoryId ?>">
+                        <h2 class="categoria-titulo prime-storefront__category-title" id="categoria-<?= (int) $categoryId ?>">
+                            <?= htmlspecialchars($category['nome'], ENT_QUOTES, 'UTF-8') ?>
+                        </h2>
+                        <div class="categoria-produtos prime-storefront__product-grid layout-<?= htmlspecialchars($layout, ENT_QUOTES, 'UTF-8') ?>">
+                            <?php foreach ($category['produtos'] as $p):
+                                $onSale = (bool) $p['status_promocao'] && (float) $p['preco_promocional'] > 0;
+                                $discount = $onSale && (float) $p['preco_normal'] > 0
+                                    ? round(100 - (float) $p['preco_promocional'] / (float) $p['preco_normal'] * 100)
+                                    : 0;
+                                $stock = $p['estoque'] === null ? null : max(0, (int) $p['estoque']);
+                                $imageUrl = null;
+                                $imagePath = str_replace('\\', '/', trim((string) ($p['imagem_url'] ?? '')));
+                                if ($imagePath !== '' && preg_match('/^https?:\/\//i', $imagePath)) {
+                                    $imageUrl = $imagePath;
+                                } elseif ($imagePath !== '') {
+                                    $relativePath = ltrim($imagePath, '/');
+                                    if (is_file(__DIR__ . '/../../../' . $relativePath)) {
+                                        $imageUrl = '../../../' . $relativePath;
+                                    }
                                 }
-                            }
-                        }
-                    ?>
-                        <article class="produto-card">
-                            <div class="produto-img-wrap">
-                                <img src="<?= htmlspecialchars($img, ENT_QUOTES, 'UTF-8') ?>" alt="<?= htmlspecialchars($p['nome'], ENT_QUOTES, 'UTF-8') ?>" loading="lazy">
-                                <?php if ($onSale): ?>
-                                    <span class="badge-discount">-<?= (int)$discount ?>% OFF</span>
-                                <?php endif; ?>
-                            </div>
-                            <div class="produto-body">
-                                <h2 class="produto-nome"><?= htmlspecialchars($p['nome'], ENT_QUOTES, 'UTF-8') ?></h2>
-                                <div class="produto-specs">
-                                    <strong>Marca:</strong> <?= htmlspecialchars($p['marca'] ?: '-', ENT_QUOTES, 'UTF-8') ?><br>
-                                    <strong>Modelo:</strong> <?= htmlspecialchars($p['modelo'] ?: '-', ENT_QUOTES, 'UTF-8') ?><br>
-                                    <strong>Capacidade:</strong> <?= htmlspecialchars($p['capacidade'] ?: '-', ENT_QUOTES, 'UTF-8') ?><br>
-                                    <strong>Cor/Tipo:</strong> <?= htmlspecialchars($p['cor'] ?: '-', ENT_QUOTES, 'UTF-8') ?>
-                                </div>
-                                <p class="produto-stock <?= $estoque > 0 ? 'text-success' : 'text-danger' ?>">
-                                    <?= $estoque > 0 ? ($estoque === 1 ? 'Resta 1 unidade' : 'Restam ' . $estoque . ' unidades') : 'Produto esgotado' ?>
-                                </p>
-                                <p class="produto-desc"><?= htmlspecialchars($p['descricao'] ?: 'Sem descrição adicional.', ENT_QUOTES, 'UTF-8') ?></p>
-                                <div class="produto-preco-area">
-                                    <?php if ($onSale): ?>
-                                        <span class="preco-original">R$ <?= number_format($p['preco_normal'], 2, ',', '.') ?></span>
-                                        <span class="preco-atual preco-atual--promo">R$ <?= number_format($p['preco_promocional'], 2, ',', '.') ?></span>
-                                    <?php else: ?>
-                                        <span class="preco-atual">R$ <?= number_format($p['preco_normal'], 2, ',', '.') ?></span>
-                                    <?php endif; ?>
-                                </div>
-                                <div class="produto-actions">
-                                    <input type="number" id="qty-<?= (int)$p['id'] ?>" class="qty-input" value="1" min="1" max="<?= $estoque ?>" step="1" inputmode="numeric" aria-label="Quantidade de <?= htmlspecialchars($p['nome'], ENT_QUOTES, 'UTF-8') ?>" <?= $estoque === 0 ? 'disabled' : '' ?>>
-                                    <button class="btn-comprar" type="button" onclick="addToCart(<?= (int)$p['id'] ?>)" <?= $estoque === 0 ? 'disabled' : '' ?>>
-                                        Adicionar ao Carrinho
-                                    </button>
-                                </div>
-                            </div>
-                        </article>
-                    <?php endforeach; ?>
-                </div>
+                            ?>
+                                <article class="produto-card prime-storefront__product-card">
+                                    <div class="produto-img-wrap prime-storefront__image-frame">
+                                        <div class="produto-imagem-fallback prime-storefront__image-fallback" aria-hidden="true">☕</div>
+                                        <?php if ($imageUrl !== null): ?>
+                                            <img src="<?= htmlspecialchars($imageUrl, ENT_QUOTES, 'UTF-8') ?>"
+                                                 alt="<?= htmlspecialchars($p['nome'], ENT_QUOTES, 'UTF-8') ?>"
+                                                 loading="lazy" onerror="this.style.display='none'">
+                                        <?php endif; ?>
+                                        <?php if ($onSale): ?>
+                                            <span class="badge-discount">-<?= (int) $discount ?>% OFF</span>
+                                        <?php endif; ?>
+                                    </div>
+                                    <div class="produto-body">
+                                        <h3 class="produto-nome"><?= htmlspecialchars($p['nome'], ENT_QUOTES, 'UTF-8') ?></h3>
+                                        <div class="produto-specs" style="font-size: 20px;">
+                                            <p class="produto-specs__row"><strong>Marca:</strong> <?= htmlspecialchars($p['marca'] ?: '-', ENT_QUOTES, 'UTF-8') ?></p>
+                                            <p class="produto-specs__row"><strong>Modelo:</strong> <?= htmlspecialchars($p['modelo'] ?: '-', ENT_QUOTES, 'UTF-8') ?></p>
+                                            <p class="produto-specs__row"><strong>Capacidade:</strong> <?= htmlspecialchars($p['capacidade'] ?: '-', ENT_QUOTES, 'UTF-8') ?></p>
+                                            <p class="produto-specs__row"><strong>Cor/Tipo:</strong> <?= htmlspecialchars($p['cor'] ?: '-', ENT_QUOTES, 'UTF-8') ?></p>
+                                        </div>
+                                        <p class="produto-stock">
+                                            <?php if ($stock === null): ?>
+                                                Disponível · Preparado na hora
+                                            <?php elseif ($stock > 0): ?>
+                                                <?= $stock === 1 ? 'Resta 1 unidade' : 'Restam ' . $stock . ' unidades' ?>
+                                            <?php else: ?>
+                                                Produto esgotado
+                                            <?php endif; ?>
+                                        </p>
+                                        <p class="produto-desc" style="font-size: 20px;"><?= htmlspecialchars($p['descricao'] ?: 'Preparado com cuidado pela nossa equipe.', ENT_QUOTES, 'UTF-8') ?></p>
+                                        <div class="produto-preco-area">
+                                            <?php if ($onSale): ?>
+                                                <span class="preco-original">R$ <?= number_format((float) $p['preco_normal'], 2, ',', '.') ?></span>
+                                                <span class="preco-atual preco-atual--promo">R$ <?= number_format((float) $p['preco_promocional'], 2, ',', '.') ?></span>
+                                            <?php else: ?>
+                                                <span class="preco-atual">R$ <?= number_format((float) $p['preco_normal'], 2, ',', '.') ?></span>
+                                            <?php endif; ?>
+                                        </div>
+                                        <div class="produto-actions">
+                                            <input type="number" id="qty-<?= (int) $p['id'] ?>" class="qty-input" value="1" min="1"
+                                                <?= $stock !== null ? 'max="' . $stock . '"' : '' ?> step="1" inputmode="numeric"
+                                                aria-label="Quantidade de <?= htmlspecialchars($p['nome'], ENT_QUOTES, 'UTF-8') ?>"
+                                                <?= $stock === 0 ? 'disabled' : '' ?>>
+                                            <button class="btn-comprar" type="button" onclick="addToCart(<?= (int) $p['id'] ?>)" <?= $stock === 0 ? 'disabled' : '' ?>>
+                                                Adicionar ao Carrinho
+                                            </button>
+                                        </div>
+                                    </div>
+                                </article>
+                            <?php endforeach; ?>
+                        </div>
+                    </section>
+                <?php endforeach; ?>
             <?php endif; ?>
         </div>
     </main>
@@ -609,7 +656,7 @@ async function addToCart(id) {
         const data = await response.json();
 
         if (!response.ok || !data.ok) {
-            alert(data.message || 'Não foi possível adicionar o produto ao carrinho.');
+            alert(data.error || data.message || 'Não foi possível adicionar o produto ao carrinho.');
             return;
         }
 

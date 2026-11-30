@@ -10,8 +10,10 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
             elseif(isset($_SESSION['carrinho'][$id])) {
                 $stockStmt = $conn->prepare('SELECT estoque FROM produtos WHERE id=?');
                 $stockStmt->execute([$id]);
-                $stock = (int)$stockStmt->fetchColumn();
-                $_SESSION['carrinho'][$id]['qty'] = min($q, $stock);
+                $stockValue = $stockStmt->fetchColumn();
+                $stock = $stockValue === null ? null : max(0, (int) $stockValue);
+                $_SESSION['carrinho'][$id]['qty'] = $stock === null ? $q : min($q, $stock);
+                $_SESSION['carrinho'][$id]['stock'] = $stock;
                 if ($_SESSION['carrinho'][$id]['qty'] === 0) unset($_SESSION['carrinho'][$id]);
             }
         }

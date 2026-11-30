@@ -287,8 +287,15 @@ try {
 
         foreach ($items as $item) {
             $quantity = max(1, (int)($item['qty'] ?? 1));
+            $productId = (int) ($item['id'] ?? 0);
+            $stockCheck = $conn->prepare('SELECT estoque FROM produtos WHERE id = ? FOR UPDATE');
+            $stockCheck->execute([$productId]);
+            $stock = $stockCheck->fetchColumn();
+            if ($stock === null) {
+                continue;
+            }
             $stockStmt = $conn->prepare('UPDATE produtos SET estoque = estoque - ? WHERE id = ? AND estoque >= ?');
-            $stockStmt->execute([$quantity, (int)($item['id'] ?? 0), $quantity]);
+            $stockStmt->execute([$quantity, $productId, $quantity]);
             if ($stockStmt->rowCount() !== 1) {
                 throw new RuntimeException('Estoque insuficiente');
             }

@@ -17,7 +17,7 @@ $price = ($p['status_promocao'] && $p['preco_promocional']>0) ? $p['preco_promoc
 
 if(!isset($_SESSION['carrinho'])) $_SESSION['carrinho'] = [];
 $current_qty = (int)($_SESSION['carrinho'][$id]['qty'] ?? 0);
-if ($current_qty + $qty > (int)$p['estoque']) {
+if ($p['estoque'] !== null && $current_qty + $qty > (int)$p['estoque']) {
     echo json_encode(['ok'=>false,'error'=>'Quantidade indisponível em estoque']);
     exit;
 }
@@ -29,7 +29,7 @@ if(isset($_SESSION['carrinho'][$id])){
         'nome'=>$p['nome'],
         'price'=>$price,
         'qty'=>$qty,
-        'stock'=>(int)$p['estoque'],
+        'stock'=>$p['estoque'] === null ? null : (int)$p['estoque'],
         'imagem'=>$p['imagem_url']
     ];
 }

@@ -35,7 +35,24 @@ input::placeholder, textarea::placeholder {
 
 <div class="mb-3">
   <label class="form-label" for="estoque">Estoque disponível</label>
-  <input name="estoque" id="estoque" type="number" min="0" step="1" inputmode="numeric" max="999999999" class="form-control" value="100000" required>
+  <input name="estoque" id="estoque" type="number" min="0" step="1" inputmode="numeric" max="999999999" class="form-control" value="100000">
+</div>
+<div class="form-check form-switch mb-3">
+  <input class="form-check-input" type="checkbox" name="estoque_indefinido" id="estoque_indefinido">
+  <label class="form-check-label" for="estoque_indefinido">Quantidade / estoque indefinido</label>
+</div>
+<div class="mb-3">
+  <label class="form-label" for="qnt_bolso">Quantidade de bolso (opcional)</label>
+  <input name="qnt_bolso" id="qnt_bolso" type="number" min="0" step="1" class="form-control">
+</div>
+<div class="mb-3">
+  <label class="form-label" for="categoria_id">Categoria</label>
+  <select name="categoria_id" id="categoria_id" class="form-select" required>
+    <option value="">Selecione uma categoria</option>
+    <?php foreach ($categories as $category): ?>
+      <option value="<?= (int) $category['id'] ?>"><?= htmlspecialchars($category['nome'], ENT_QUOTES, 'UTF-8') ?></option>
+    <?php endforeach; ?>
+  </select>
 </div>
 
 <div class="row g-3 mb-3">
@@ -76,3 +93,12 @@ input::placeholder, textarea::placeholder {
 </div>
 
 <input type="hidden" name="action" value="create">
+<script>
+const estoqueIndefinido = document.getElementById('estoque_indefinido');
+const estoqueInput = document.getElementById('estoque');
+estoqueIndefinido.addEventListener('change', () => {
+  estoqueInput.disabled = estoqueIndefinido.checked;
+  if (estoqueIndefinido.checked) estoqueInput.value = '';
+  else if (estoqueInput.value === '') estoqueInput.value = '100000';
+});
+</script>

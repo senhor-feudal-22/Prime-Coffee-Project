@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/../../sql/conecta.php';
+$categories = $conn->query('SELECT id, nome, ativo FROM categorias ORDER BY ordem ASC, id ASC')->fetchAll(PDO::FETCH_ASSOC);
 $id = (int)($_GET['id'] ?? 0);
 if(!$id) die('ID faltando');
 $stmt = $conn->prepare("SELECT * FROM produtos WHERE id=?");
@@ -566,7 +567,32 @@ if(!$r) die('Produto não encontrado');
                         <div class="campo">
                             <label for="estoque">Estoque disponível</label>
                             <input type="number" name="estoque" id="estoque"
-                               value="<?= (int)$r['estoque'] ?>" min="0" step="1" inputmode="numeric" max="999999999" required>
+                               value="<?= $r['estoque'] === null ? '' : (int) $r['estoque'] ?>" min="0" step="1" inputmode="numeric" max="999999999" required>
+                        </div>
+
+                        <div class="toggle-wrap">
+                            <label class="toggle-switch">
+                                <input type="checkbox" name="estoque_indefinido" id="estoque_indefinido"
+                                       <?= $r['estoque'] === null ? 'checked' : '' ?>>
+                                <span class="toggle-slider"></span>
+                            </label>
+                            <div class="toggle-label">
+                                <label for="estoque_indefinido">Quantidade / estoque indefinido</label>
+                                <small>O produto será exibido como preparado na hora, sem saldo numérico.</small>
+                            </div>
+                        </div>
+
+                        <div class="campo">
+                            <label for="categoria_id">Categoria</label>
+                            <select name="categoria_id" id="categoria_id" required>
+                                <option value="">Selecione uma categoria</option>
+                                <?php foreach ($categories as $category): ?>
+                                    <option value="<?= (int) $category['id'] ?>"
+                                        <?= (int) $r['categoria_id'] === (int) $category['id'] ? 'selected' : '' ?>>
+                                        <?= htmlspecialchars($category['nome'] . ((int) $category['ativo'] === 1 ? '' : ' (inativa)'), ENT_QUOTES, 'UTF-8') ?>
+                                    </option>
+                                <?php endforeach; ?>
+                            </select>
                         </div>
 
                         <!-- SEÇÃO: Preços -->
@@ -591,15 +617,15 @@ if(!$r) die('Produto não encontrado');
                         </div>
 
                         <div class="toggle-wrap">
-                            <div class="toggle-switch">
+                            <label class="toggle-switch">
                                 <input type="checkbox" name="status_promocao" id="promo"
                                        <?= $r['status_promocao'] ? 'checked' : '' ?>>
                                 <span class="toggle-slider"></span>
-                            </div>
-                            <label class="toggle-label" for="promo">
-                                Ativar oferta promocional
-                                <small>Este item aparecerá na seção de Ofertas da vitrine</small>
                             </label>
+                            <div class="toggle-label">
+                                <label for="promo">Ativar oferta promocional</label>
+                                <small>Este item aparecerá na seção de Ofertas da vitrine</small>
+                            </div>
                         </div>
 
                         <!-- SEÇÃO: Imagem -->
@@ -643,5 +669,34 @@ if(!$r) die('Produto não encontrado');
         </div>
     </main>
 
+<script>
+const stockIndefinite = document.getElementById('estoque_indefinido');
+const stockInput = document.getElementById('estoque');
+let lastStockValue = stockInput.value;
+
+function syncStockInput() {
+    if (stockIndefinite.checked) {
+        if (!stockInput.disabled && stockInput.value !== '') {
+            lastStockValue = stockInput.value;
+        }
+        stockInput.value = '';
+        stockInput.disabled = true;
+        return;
+    }
+
+    stockInput.disabled = false;
+    if (stockInput.value === '' && lastStockValue !== '') {
+        stockInput.value = lastStockValue;
+    }
+}
+
+stockIndefinite.addEventListener('change', syncStockInput);
+stockInput.addEventListener('input', () => {
+    if (!stockIndefinite.checked && stockInput.value !== '') {
+        lastStockValue = stockInput.value;
+    }
+});
+syncStockInput();
+</script>
 </body>
 </html>
