@@ -6,8 +6,10 @@ if (empty($_SESSION['cargo'])) {
 }
 require_once __DIR__ . '/../../../sql/conecta.php';
 require_once __DIR__ . '/../../Clientes/Processos/payment_security.php';
+require_once __DIR__ . '/order_items.php';
 $stmt = $conn->query("SELECT * FROM pedidos WHERE status = 'A Caminho' ORDER BY data_pedido DESC");
 $pedidos = $stmt->fetchAll(PDO::FETCH_ASSOC);
+$orderItemsByOrder = fetch_employee_order_items($conn, $pedidos);
 $valorTotal = 0;
 foreach ($pedidos as $p) $valorTotal += $p['total_pedido'];
 $qtd = count($pedidos);
@@ -491,6 +493,51 @@ $qtd = count($pedidos);
             white-space: nowrap;
         }
 
+        .pedido-itens { margin-top: 8px; }
+        .pedido-itens-titulo {
+            color: var(--text-muted);
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.6px;
+            text-transform: uppercase;
+        }
+        .pedido-itens-lista {
+            list-style: none;
+            margin: 4px 0 0;
+            padding: 0;
+            min-width: 170px;
+            max-width: 300px;
+            font-size: 12px;
+        }
+        .pedido-itens-lista li + li {
+            margin-top: 6px;
+            padding-top: 6px;
+            border-top: 1px solid var(--cream-dark);
+        }
+        .pedido-item-linha { display: flex; align-items: center; gap: 8px; }
+        .pedido-item-imagem {
+            width: 44px;
+            height: 44px;
+            flex: 0 0 44px;
+            border-radius: 8px;
+            object-fit: cover;
+            background: var(--cream-dark);
+        }
+        .pedido-item-info { min-width: 0; }
+        .pedido-item-nome {
+            display: block;
+            font-weight: 700;
+            line-height: 1.35;
+        }
+        .pedido-item-preco,
+        .pedido-itens--empty {
+            display: block;
+            margin-top: 4px;
+            color: var(--text-muted);
+            font-size: 11px;
+            line-height: 1.4;
+        }
+
         /* ═══════════════════════════════════════════
            BOTÃO CONFIRMAR
            ═══════════════════════════════════════════ */
@@ -498,12 +545,12 @@ $qtd = count($pedidos);
             display: inline-flex;
             align-items: center;
             gap: 8px;
-            padding: 11px 22px;
+            padding: 10px 10px;
             background: linear-gradient(135deg, var(--entrega) 0%, var(--entrega-light) 100%);
             color: #fff;
             border: none;
             border-radius: 10px;
-            font-size: 13px;
+            font-size: 12px;
             font-weight: 700;
             cursor: pointer;
             white-space: nowrap;
@@ -520,6 +567,13 @@ $qtd = count($pedidos);
 
         .btn-entregue:active { transform: translateY(0); }
 
+        .acoes-entrega {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: nowrap;
+        }
+
         .btn-entregue svg {
             width: 16px;
             height: 16px;
@@ -535,16 +589,16 @@ $qtd = count($pedidos);
             align-items: center;
             justify-content: center;
             gap: 8px;
-            padding: 11px 18px;
+            padding: 10px 10px;
             background: linear-gradient(135deg, #a33d2e 0%, #c9644d 100%);
             color: #fff;
             border: none;
             border-radius: 10px;
-            font-size: 13px;
+            font-size: 12px;
             font-weight: 700;
             cursor: pointer;
             white-space: nowrap;
-            margin-left: 10px;
+            margin-left: 0;
             transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
@@ -816,7 +870,15 @@ $qtd = count($pedidos);
             .cell-endereco { max-width: none; text-align: right; }
 
             .tabela-entregas tbody td[data-label="Ações"] { display: block; padding-top: 14px; }
-            .btn-entregue { width: 100%; justify-content: center; }
+            .acoes-entrega { width: 100%; }
+            .btn-entregue,
+            .btn-cancelar-entrega {
+                flex: 1 1 0;
+                justify-content: center;
+                padding: 10px 6px;
+                font-size: 11px;
+            }
+            .btn-cancelar-entrega { margin-left: 0; }
         }
 </style>
 
@@ -909,13 +971,16 @@ $qtd = count($pedidos);
                                 </tr>
                             </thead>
                             <tbody>
-                                <?php foreach ($pedidos as $p): ?>
+                                <?php foreach ($pedidos as $p):
+                                    $orderItems = $orderItemsByOrder[(int) $p['id']] ?? [];
+                                ?>
                                 <tr>
                                     <td data-label="Pedido">
                                         <span class="cell-pedido">#<?= $p['id'] ?></span>
                                     </td>
                                     <td data-label="Cliente">
                                         <span class="cell-cliente"><?= htmlspecialchars($p['cliente_nome']) ?></span>
+                                        <?php render_employee_order_items($orderItems); ?>
                                     </td>
                                     <td data-label="Endereço">
                                         <span class="cell-endereco">
@@ -927,12 +992,14 @@ $qtd = count($pedidos);
                                         <span class="cell-total">R$ <?= number_format($p['total_pedido'], 2, ',', '.') ?></span>
                                     </td>
                                     <td data-label="Ações">
-                                        <button class="btn-entregue" onclick="confirmarEntrega(<?= $p['id'] ?>)">
-                                            Confirmar Entrega
-                                        </button>
-                                        <button class="btn-cancelar-entrega" onclick="openCancelModal(<?= $p['id'] ?>)">
-                                            Solicitar Cancelamento
-                                        </button>
+                                        <div class="acoes-entrega">
+                                            <button class="btn-entregue" onclick="confirmarEntrega(<?= $p['id'] ?>)">
+                                                Confirmar Entrega
+                                            </button>
+                                            <button class="btn-cancelar-entrega" onclick="openCancelModal(<?= $p['id'] ?>)">
+                                                Solicitar Cancelamento
+                                            </button>
+                                        </div>
                                     </td>
                                 </tr>
                                 <?php endforeach; ?>

@@ -8,6 +8,7 @@ if (empty($_SESSION['cargo'])) {
 require_once __DIR__ . '/../../../sql/conecta.php';
 require_once __DIR__ . '/../../Clientes/Processos/payment_security.php';
 require_once __DIR__ . '/../../Clientes/Processos/pix_manual_config.php';
+require_once __DIR__ . '/order_items.php';
 
 $pixManualMethod = PIX_MANUAL_METHOD;
 $stmt = $conn->prepare(
@@ -18,6 +19,7 @@ $stmt = $conn->prepare(
 );
 $stmt->execute([$pixManualMethod]);
 $pedidos = $stmt->fetchAll(PDO::FETCH_ASSOC);
+$orderItemsByOrder = fetch_employee_order_items($conn, $pedidos);
 ?>
 
 <style>
@@ -133,6 +135,51 @@ $pedidos = $stmt->fetchAll(PDO::FETCH_ASSOC);
     .col-total {
         font-weight: 600;
         color: rgb(100, 60, 20);
+    }
+
+    .pedido-itens { margin-top: 8px; }
+    .pedido-itens-titulo {
+        color: #705c4c;
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.6px;
+        text-transform: uppercase;
+    }
+    .pedido-itens-lista {
+        list-style: none;
+        margin: 4px 0 0;
+        padding: 0;
+        min-width: 170px;
+        max-width: 300px;
+        font-size: 12px;
+    }
+    .pedido-itens-lista li + li {
+        margin-top: 6px;
+        padding-top: 6px;
+        border-top: 1px solid #e8e0d9;
+    }
+    .pedido-item-linha { display: flex; align-items: center; gap: 8px; }
+    .pedido-item-imagem {
+        width: 44px;
+        height: 44px;
+        flex: 0 0 44px;
+        border-radius: 8px;
+        object-fit: cover;
+        background: #f3eadf;
+    }
+    .pedido-item-info { min-width: 0; }
+    .pedido-item-nome {
+        display: block;
+        font-weight: 700;
+        line-height: 1.35;
+    }
+    .pedido-item-preco,
+    .pedido-itens--empty {
+        display: block;
+        margin-top: 4px;
+        color: #705c4c;
+        font-size: 11px;
+        line-height: 1.4;
     }
 
     /* ===== BOTÕES ===== */
@@ -391,6 +438,7 @@ $pedidos = $stmt->fetchAll(PDO::FETCH_ASSOC);
             <tbody>
                 <?php foreach($pedidos as $p): ?>
                     <?php
+                        $orderItems = $orderItemsByOrder[(int) $p['id']] ?? [];
                         $statusPagAtual = strtolower(trim((string)($p['status_pagamento'] ?? '')));
                         $isPixManualPendente = (($p['forma_pagamento'] ?? '') === PIX_MANUAL_METHOD && $statusPagAtual !== 'pago');
                         if ($statusPagAtual === 'pago' && ($p['forma_pagamento'] ?? '') === PIX_MANUAL_METHOD) {
@@ -405,7 +453,10 @@ $pedidos = $stmt->fetchAll(PDO::FETCH_ASSOC);
                     ?>
                     <tr>
                         <td><?= (int) $p['id'] ?></td>
-                        <td><?= htmlspecialchars($p['cliente_nome']) ?></td>
+                        <td>
+                            <?= htmlspecialchars((string) $p['cliente_nome'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>
+                            <?php render_employee_order_items($orderItems); ?>
+                        </td>
                         <td class="col-total">R$ <?= number_format((float) $p['total_pedido'], 2, ',', '.') ?></td>
                         <td><?= htmlspecialchars($pagamentoLabel) ?><br><small><?= htmlspecialchars((string) ($p['forma_pagamento'] ?? '')) ?></small></td>
                         <td><?= htmlspecialchars(order_status_label((string) ($p['status'] ?? '')), ENT_QUOTES, 'UTF-8') ?></td>

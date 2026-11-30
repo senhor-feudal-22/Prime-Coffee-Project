@@ -6,9 +6,11 @@ if (empty($_SESSION['cargo'])) {
 }
 require_once __DIR__ . '/../../../sql/conecta.php';
 require_once __DIR__ . '/../../Clientes/Processos/payment_security.php';
+require_once __DIR__ . '/order_items.php';
 $stmt = $conn->query("SELECT * FROM pedidos WHERE status = 'Em Preparo' ORDER BY data_pedido DESC");
 $pedidos = $stmt ? $stmt->fetchAll(PDO::FETCH_ASSOC) : [];
 $pedidos = is_array($pedidos) ? $pedidos : [];
+$orderItemsByOrder = fetch_employee_order_items($conn, $pedidos);
 ?>
 <!DOCTYPE html>
 <html lang="pt-BR">
@@ -407,6 +409,50 @@ $pedidos = is_array($pedidos) ? $pedidos : [];
             color: var(--cafe-profundo);
         }
 
+        .pedido-itens-cell { min-width: 160px; max-width: 290px; }
+        .pedido-itens { margin-top: 8px; }
+        .pedido-itens-titulo {
+            color: var(--text-muted);
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.6px;
+            text-transform: uppercase;
+        }
+        .pedido-itens-lista {
+            list-style: none;
+            margin: 4px 0 0;
+            padding: 0;
+        }
+        .pedido-itens-lista li + li {
+            margin-top: 6px;
+            padding-top: 6px;
+            border-top: 1px solid var(--cream-dark);
+        }
+        .pedido-item-linha { display: flex; align-items: center; gap: 8px; }
+        .pedido-item-imagem {
+            width: 44px;
+            height: 44px;
+            flex: 0 0 44px;
+            border-radius: 8px;
+            object-fit: cover;
+            background: var(--cream-dark);
+        }
+        .pedido-item-info { min-width: 0; }
+        .pedido-item-nome {
+            display: block;
+            font-size: 12px;
+            font-weight: 700;
+            line-height: 1.35;
+        }
+        .pedido-item-preco,
+        .pedido-itens--empty {
+            display: block;
+            margin-top: 4px;
+            color: var(--text-muted);
+            font-size: 11px;
+            line-height: 1.4;
+        }
+
         /* Price */
         .pedido-total {
             font-family: Arial, sans-serif;
@@ -740,12 +786,7 @@ $pedidos = is_array($pedidos) ? $pedidos : [];
                 $totalItens = 0;
                 $valorTotal = 0;
                 foreach ($pedidos as $p) {
-                    $storedItems = $p['items'] ?? '[]';
-                    $items = json_decode($storedItems, true);
-                    if (!is_array($items)) {
-                        $items = array_filter(array_map('trim', explode(';', (string) $storedItems)));
-                    }
-                    $totalItens += count($items);
+                    $totalItens += count($orderItemsByOrder[(int) $p['id']] ?? []);
                     $valorTotal += (float) ($p['total_pedido'] ?? 0);
                 }
             ?>
@@ -807,12 +848,8 @@ $pedidos = is_array($pedidos) ? $pedidos : [];
                             </thead>
                             <tbody>
                                 <?php foreach ($pedidos as $p):
-                                        $storedItems = $p['items'] ?? '[]';
-                                        $items = json_decode($storedItems, true);
-                                        if (!is_array($items)) {
-                                            $items = array_filter(array_map('trim', explode(';', (string) $storedItems)));
-                                        }
-                                    $qtdItens = is_array($items) ? count($items) : 0;
+                                    $orderItems = $orderItemsByOrder[(int) $p['id']] ?? [];
+                                    $qtdItens = count($orderItems);
                                     $status = $linha['STATUS'] ?? 'aprovado';
                                 ?>
                                     <tr>
@@ -823,10 +860,13 @@ $pedidos = is_array($pedidos) ? $pedidos : [];
                                             <span class="client-name"><?= htmlspecialchars($p['cliente_nome']) ?></span>
                                         </td>
                                         <td data-label="Itens">
-                                            <span class="items-count">
-                                                <span class="count-badge"><?= $qtdItens ?></span>
-                                                <?= $qtdItens === 1 ? 'item' : 'itens' ?>
-                                            </span>
+                                            <div class="pedido-itens-cell">
+                                                <span class="items-count">
+                                                    <span class="count-badge"><?= $qtdItens ?></span>
+                                                    <?= $qtdItens === 1 ? 'item' : 'itens' ?>
+                                                </span>
+                                                <?php render_employee_order_items($orderItems); ?>
+                                            </div>
                                         </td>
                                         <td data-label="Total">
                                             <span class="pedido-total">R$ <?= number_format($p['total_pedido'], 2, ',', '.') ?></span>
