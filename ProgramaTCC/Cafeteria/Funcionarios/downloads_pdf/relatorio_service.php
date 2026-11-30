@@ -46,6 +46,7 @@ class RelatorioPdfService
                periodo_inicio DATE NOT NULL,
                periodo_fim DATE NOT NULL,
                usuario_id INT UNSIGNED NULL,
+               nome_usuario VARCHAR(150) NULL,
                data_geracao TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
                json_data JSON NULL,
                html_content LONGTEXT NULL,
@@ -53,6 +54,43 @@ class RelatorioPdfService
                INDEX idx_historico_relatorios_data (data_geracao)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
         ");
+
+        $userNameColumn = $conn->query("SHOW COLUMNS FROM historico_relatorios LIKE 'nome_usuario'")->fetch(PDO::FETCH_ASSOC);
+        if (!$userNameColumn) {
+            $conn->exec('ALTER TABLE historico_relatorios ADD COLUMN nome_usuario VARCHAR(150) NULL AFTER usuario_id');
+        }
+    }
+
+    public static function productImageSrc(string $imagePath): string
+    {
+        $imagePath = trim($imagePath);
+        if (preg_match('~^https?://~i', $imagePath)) {
+            return $imagePath;
+        }
+
+        $root = realpath(__DIR__ . '/../../');
+        $relativePath = ltrim(str_replace('\\', '/', $imagePath), '/');
+        if ($root !== false && $relativePath !== '' && !preg_match('~(^|/)\.\.(/|$)|^[A-Za-z]:~', $relativePath)) {
+            $localPath = realpath($root . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $relativePath));
+            if ($localPath !== false
+                && strpos($localPath, $root . DIRECTORY_SEPARATOR) === 0
+                && is_file($localPath)
+            ) {
+                $imageInfo = @getimagesize($localPath);
+                $contents = file_get_contents($localPath);
+                if ($imageInfo !== false && $contents !== false) {
+                    return 'data:' . $imageInfo['mime'] . ';base64,' . base64_encode($contents);
+                }
+            }
+        }
+
+        $scriptPath = str_replace('\\', '/', $_SERVER['SCRIPT_NAME'] ?? '');
+        $cafeteriaPosition = strpos($scriptPath, '/Cafeteria');
+        $cafeteriaUrl = $cafeteriaPosition === false
+            ? '/ProgramaTCC/Cafeteria'
+            : substr($scriptPath, 0, $cafeteriaPosition + strlen('/Cafeteria'));
+
+        return $cafeteriaUrl . '/img/LogoCafeteria.png';
     }
 
     public static function registrarProdutoLog(PDO $conn, int $produtoId, string $acao, array $dadosAnteriores = [], array $dadosNovos = [], ?int $usuarioId = null): void
@@ -94,8 +132,12 @@ class RelatorioPdfService
     public static function salvarRelatorioSnapshot(PDO $conn, string $start, string $end, ?int $usuarioId = null, string $tipoRelatorio = 'financeiro', ?string $titulo = null): int
     {
         self::ensureSchema($conn);
-
         $data = self::getReportData($conn, $start, $end);
+        return self::insertReportSnapshot($conn, $start, $end, $usuarioId, $tipoRelatorio, $titulo, $data);
+    }
+
+    private static function insertReportSnapshot(PDO $conn, string $start, string $end, ?int $usuarioId, string $tipoRelatorio, ?string $titulo, array $data): int
+    {
         $usuario = $usuarioId ?? (int)($_SESSION['id'] ?? 0);
         $titulo = trim((string)($titulo ?: 'Relatório ' . $tipoRelatorio . ' - ' . $start . ' até ' . $end));
 
@@ -107,9 +149,10 @@ class RelatorioPdfService
 
         $htmlContent = self::buildDashboardHtml($data, $start, $end, $tipoRelatorio);
 
+        $nomeUsuario = trim((string) ($_SESSION['nome'] ?? $_SESSION['nome_funcionario'] ?? $_SESSION['gmail'] ?? 'Sistema'));
         $stmt = $conn->prepare(
-            'INSERT INTO historico_relatorios (titulo, tipo_relatorio, periodo_inicio, periodo_fim, usuario_id, data_geracao, json_data, html_content)
-             VALUES (?, ?, ?, ?, ?, NOW(), ?, ?)'
+            'INSERT INTO historico_relatorios (titulo, tipo_relatorio, periodo_inicio, periodo_fim, usuario_id, nome_usuario, data_geracao, json_data, html_content)
+             VALUES (?, ?, ?, ?, ?, ?, NOW(), ?, ?)'
         );
 
         $stmt->execute([
@@ -118,6 +161,7 @@ class RelatorioPdfService
             $start,
             $end,
             $usuario ?: null,
+            $nomeUsuario !== '' ? $nomeUsuario : 'Sistema',
             $jsonData,
             $htmlContent,
         ]);
@@ -130,10 +174,10 @@ class RelatorioPdfService
         self::ensureSchema($conn);
 
         $stmt = $conn->query(
-            'SELECT hr.id, hr.titulo, hr.tipo_relatorio, hr.periodo_inicio, hr.periodo_fim, hr.data_geracao, f.NOME_FUNCIONARIO AS nome_usuario
+            "SELECT hr.id, hr.titulo, hr.tipo_relatorio, hr.periodo_inicio, hr.periodo_fim, hr.data_geracao, COALESCE(hr.nome_usuario, f.NOME_FUNCIONARIO, 'Sistema') AS nome_usuario
              FROM historico_relatorios hr
              LEFT JOIN FUNCIONARIOS f ON f.ID_FUNCIONARIO = hr.usuario_id
-             ORDER BY hr.data_geracao DESC'
+             ORDER BY hr.data_geracao DESC"
         );
 
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
@@ -144,10 +188,10 @@ class RelatorioPdfService
         self::ensureSchema($conn);
 
         $stmt = $conn->prepare(
-            'SELECT hr.*, f.NOME_FUNCIONARIO AS nome_usuario
+            "SELECT hr.*, COALESCE(hr.nome_usuario, f.NOME_FUNCIONARIO, 'Sistema') AS nome_usuario
              FROM historico_relatorios hr
              LEFT JOIN FUNCIONARIOS f ON f.ID_FUNCIONARIO = hr.usuario_id
-             WHERE hr.id = ?'
+             WHERE hr.id = ?"
         );
         $stmt->execute([$id]);
         $relatorio = $stmt->fetch(PDO::FETCH_ASSOC);
@@ -207,38 +251,30 @@ class RelatorioPdfService
         $history = $historyStmt->fetchAll(PDO::FETCH_ASSOC);
 
         $productsStmt = $conn->prepare(
-            "SELECT p.nome,
+            "SELECT p.id,
+                   p.nome,
+                   p.marca,
+                   p.modelo,
+                   p.imagem_url,
                    SUM(i.QUANTIDADE) AS unidades,
-                   SUM(i.SUBTOTAL) AS faturamento
+                   SUM(i.SUBTOTAL) AS faturamento,
+                   SUM(i.SUBTOTAL) / NULLIF(SUM(i.QUANTIDADE), 0) AS preco_unitario
              FROM ITEM_PEDIDO i
              JOIN pedidos ped ON ped.id = i.ID_PEDIDO
              JOIN produtos p ON p.id = i.ID_PRODUTO
-             WHERE i.DATA_PEDIDO BETWEEN ? AND ?
+             WHERE ped.data_pedido BETWEEN ? AND ?
                AND LOWER(TRIM(ped.status)) = 'entregue'
-             GROUP BY i.ID_PRODUTO, p.nome
-             ORDER BY unidades DESC
-             LIMIT 10"
+             GROUP BY p.id, p.nome, p.marca, p.modelo, p.imagem_url
+             ORDER BY unidades DESC, p.nome ASC"
         );
         $productsStmt->execute([$startDate, $endDate]);
         $products = $productsStmt->fetchAll(PDO::FETCH_ASSOC);
-
-        $statusStmt = $conn->prepare(
-            "SELECT LOWER(TRIM(status)) AS status, COUNT(*) AS total
-             FROM pedidos
-             WHERE data_pedido BETWEEN ? AND ?
-               AND LOWER(TRIM(status)) = 'entregue'
-             GROUP BY LOWER(TRIM(status))
-             ORDER BY total DESC"
-        );
-        $statusStmt->execute($params);
-        $statusData = $statusStmt->fetchAll(PDO::FETCH_ASSOC);
 
         return [
             'metrics' => $metrics,
             'stock' => $stock,
             'history' => $history,
             'products' => $products,
-            'statusData' => $statusData,
             'range' => ['start' => $start, 'end' => $end],
         ];
     }
@@ -249,14 +285,22 @@ class RelatorioPdfService
         $stock = $data['stock'] ?? [];
         $history = $data['history'] ?? [];
         $products = $data['products'] ?? [];
-        $chartSvg = self::buildPieChartSvg($data['statusData'] ?? []);
+        $chartSvg = self::buildPieChartSvg($products);
+        $totalSoldUnits = array_sum(array_map(static function ($product): int {
+            return (int)($product['unidades'] ?? 0);
+        }, $products));
 
         $formatter = static fn($value) => 'R$ ' . number_format((float)$value, 2, ',', '.');
 
         $productRows = empty($products)
-            ? '<tr><td colspan="3" class="text-muted">Nenhum registro encontrado.</td></tr>'
-            : implode('', array_map(function ($product) use ($formatter) {
-               return '<tr><td>' . htmlspecialchars((string)($product['nome'] ?? 'Produto'), ENT_QUOTES, 'UTF-8') . '</td><td>' . (int)($product['unidades'] ?? 0) . '</td><td>' . $formatter((float)($product['faturamento'] ?? 0)) . '</td></tr>';
+            ? '<tr><td colspan="6" class="text-muted">Nenhum registro encontrado.</td></tr>'
+            : implode('', array_map(function ($product) use ($formatter, $totalSoldUnits) {
+               $name = htmlspecialchars((string)($product['nome'] ?? 'Produto'), ENT_QUOTES, 'UTF-8');
+               $details = htmlspecialchars(trim((string)($product['marca'] ?? '') . ' · ' . (string)($product['modelo'] ?? '')), ENT_QUOTES, 'UTF-8');
+               $image = htmlspecialchars(self::productImageSrc((string)($product['imagem_url'] ?? '')), ENT_QUOTES, 'UTF-8');
+               $quantity = (int)($product['unidades'] ?? 0);
+               $percentage = $totalSoldUnits > 0 ? number_format(($quantity / $totalSoldUnits) * 100, 1, ',', '.') . '%' : '0,0%';
+               return '<tr><td><img src="' . $image . '" alt="' . $name . '" style="width:48px;height:48px;object-fit:cover;border-radius:8px;"></td><td><strong>' . $name . '</strong><br><small>' . $details . '</small></td><td>' . $quantity . '</td><td>' . $percentage . '</td><td>' . $formatter((float)($product['preco_unitario'] ?? 0)) . '</td><td>' . $formatter((float)($product['faturamento'] ?? 0)) . '</td></tr>';
             }, $products));
 
         $historyRows = empty($history)
@@ -302,7 +346,7 @@ class RelatorioPdfService
                    <p style="margin:0;">Cancelados no período: <strong>' . (int)($metrics['cancelados'] ?? 0) . '</strong></p>
                </div>
                <div style="flex:1; min-width:260px; background:#fff; border:1px solid #e8dece; border-radius:12px; padding:18px;">
-                   <div style="font-size:12px; font-weight:700; color:#7c624f; text-transform:uppercase; letter-spacing:0.05em; margin-bottom:14px;">Status dos pedidos</div>
+                   <div style="font-size:12px; font-weight:700; color:#7c624f; text-transform:uppercase; letter-spacing:0.05em; margin-bottom:14px;">Produtos vendidos por quantidade</div>
                    <div style="display:flex; justify-content:center;">' . $chartSvg . '</div>
                </div>
             </div>
@@ -312,9 +356,12 @@ class RelatorioPdfService
                <table style="width:100%; border-collapse:collapse; font-size:12px;">
                    <thead>
                        <tr>
-                           <th style="border-bottom:1px solid #eadfce; padding:8px 6px; text-align:left; background:#f7efe7; color:#3a230d;">Produto</th>
-                           <th style="border-bottom:1px solid #eadfce; padding:8px 6px; text-align:left; background:#f7efe7; color:#3a230d;">Unidades entregues</th>
-                           <th style="border-bottom:1px solid #eadfce; padding:8px 6px; text-align:left; background:#f7efe7; color:#3a230d;">Faturamento líquido</th>
+                           <th style="border-bottom:1px solid #eadfce; padding:8px 6px; text-align:left; background:#f7efe7; color:#3a230d;">Imagem</th>
+                           <th style="border-bottom:1px solid #eadfce; padding:8px 6px; text-align:left; background:#f7efe7; color:#3a230d;">Produto / linha</th>
+                           <th style="border-bottom:1px solid #eadfce; padding:8px 6px; text-align:left; background:#f7efe7; color:#3a230d;">Quantidade</th>
+                           <th style="border-bottom:1px solid #eadfce; padding:8px 6px; text-align:left; background:#f7efe7; color:#3a230d;">Participação</th>
+                           <th style="border-bottom:1px solid #eadfce; padding:8px 6px; text-align:left; background:#f7efe7; color:#3a230d;">Preço unitário médio</th>
+                           <th style="border-bottom:1px solid #eadfce; padding:8px 6px; text-align:left; background:#f7efe7; color:#3a230d;">Total vendido</th>
                        </tr>
                    </thead>                   <tbody>' . $productRows . '</tbody>
                </table>
@@ -338,11 +385,11 @@ class RelatorioPdfService
         </div>';
     }
 
-    public static function buildPieChartSvg(array $statusData): string
+    public static function buildPieChartSvg(array $products): string
     {
         $total = 0;
-        foreach ($statusData as $item) {
-            $total += (int)($item['total'] ?? 0);
+        foreach ($products as $product) {
+            $total += (int)($product['unidades'] ?? 0);
         }
 
         if ($total === 0) {
@@ -358,20 +405,35 @@ class RelatorioPdfService
         $radius = 76;
         $startAngle = 0;
         $segments = [];
+        $visibleProducts = array_values(array_filter($products, static function ($product): bool {
+            return (int)($product['unidades'] ?? 0) > 0;
+        }));
 
-        foreach ($statusData as $index => $item) {
-            $value = (int)($item['total'] ?? 0);
+        if (count($visibleProducts) === 1) {
+            $product = $visibleProducts[0];
+            $label = (string)($product['nome'] ?? 'Produto') . ': ' . (int)$product['unidades'] . ' (100%)';
+            $segment = '<circle cx="' . $cx . '" cy="' . $cy . '" r="' . $radius . '" fill="' . $colors[0] . '"><title>' . htmlspecialchars($label, ENT_QUOTES, 'UTF-8') . '</title></circle>';
+            return '<svg width="360" height="220" viewBox="0 0 360 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Gráfico de pizza dos produtos vendidos">
+                ' . $segment . '
+                <circle cx="120" cy="110" r="40" fill="#ffffff" />
+                <text x="120" y="114" text-anchor="middle" font-size="20" font-family="Arial, sans-serif" font-weight="700" fill="#3a230d">' . $total . '</text>
+            </svg>';
+        }
+
+        foreach ($visibleProducts as $index => $product) {
+            $value = (int)($product['unidades'] ?? 0);
             if ($value <= 0) {
                continue;
             }
 
             $percentage = ($value / $total) * 360;
             $endAngle = $startAngle + $percentage;
-            $segments[] = self::describeSegment($cx, $cy, $radius, $startAngle, $endAngle, $colors[$index % count($colors)]);
+            $label = (string)($product['nome'] ?? 'Produto') . ': ' . $value . ' (' . number_format(($value / $total) * 100, 1, ',', '.') . '%)';
+            $segments[] = self::describeSegment($cx, $cy, $radius, $startAngle, $endAngle, $colors[$index % count($colors)], $label);
             $startAngle = $endAngle;
         }
 
-        return '<svg width="360" height="220" viewBox="0 0 360 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Gráfico de pizza por status dos pedidos">
+        return '<svg width="360" height="220" viewBox="0 0 360 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Gráfico de pizza dos produtos vendidos">
             <g>
                ' . implode("\n", $segments) . '
                <circle cx="120" cy="110" r="40" fill="#ffffff" />
@@ -380,7 +442,7 @@ class RelatorioPdfService
         </svg>';
     }
 
-    private static function describeSegment(float $cx, float $cy, float $radius, float $startAngle, float $endAngle, string $color): string
+    private static function describeSegment(float $cx, float $cy, float $radius, float $startAngle, float $endAngle, string $color, string $label): string
     {
         $start = self::polarToCartesian($cx, $cy, $radius, $startAngle);
         $end = self::polarToCartesian($cx, $cy, $radius, $endAngle);
@@ -389,7 +451,7 @@ class RelatorioPdfService
         return '<path d="M ' . $cx . ' ' . $cy . '
             L ' . $start['x'] . ' ' . $start['y'] . '
             A ' . $radius . ' ' . $radius . ' 0 ' . $largeArcFlag . ' 1 ' . $end['x'] . ' ' . $end['y'] . '
-            Z" fill="' . $color . '" stroke="#fff" stroke-width="2"/>';
+            Z" fill="' . $color . '" stroke="#fff" stroke-width="2"><title>' . htmlspecialchars($label, ENT_QUOTES, 'UTF-8') . '</title></path>';
     }
 
     private static function polarToCartesian(float $cx, float $cy, float $radius, float $angleInDegrees): array
@@ -407,7 +469,10 @@ class RelatorioPdfService
         self::ensureSchema($conn);
 
         $data = self::getReportData($conn, $start, $end);
-        $chartSvg = self::buildPieChartSvg($data['statusData'] ?? []);
+        $chartSvg = self::buildPieChartSvg($data['products'] ?? []);
+        $totalSoldUnits = array_sum(array_map(static function ($product): int {
+            return (int)($product['unidades'] ?? 0);
+        }, $data['products'] ?? []));
 
         $formatter = static fn($value) => 'R$ ' . number_format((float)$value, 2, ',', '.');
         $html = '
@@ -431,6 +496,9 @@ class RelatorioPdfService
                table { width: 100%; border-collapse: collapse; font-size: 12px; }
                th, td { border-bottom: 1px solid #eadfce; padding: 8px 6px; text-align: left; }
                th { background: #f7efe7; color: #3a230d; }
+               .product-photo { width: 48px; height: 48px; border-radius: 8px; object-fit: cover; }
+               .product-detail { color: #7c624f; font-size: 10px; }
+               tr { page-break-inside: avoid; }
                .footer { margin-top: 18px; font-size: 11px; color: #7c624f; text-align: right; }
                .chart-wrap { display: flex; align-items: center; justify-content: center; padding: 8px 0; }
             </style>
@@ -460,7 +528,7 @@ class RelatorioPdfService
                    </div>
 
                    <div class="panel half">
-                       <div class="label">Status dos pedidos</div>
+                       <div class="label">Produtos vendidos por quantidade</div>
                        <div class="chart-wrap">' . $chartSvg . '</div>
                    </div>
                </div>
@@ -470,15 +538,23 @@ class RelatorioPdfService
                    <table>
                        <thead>
                            <tr>
-                               <th>Produto</th>
-                               <th>Unidades entregues</th>
-                               <th>Faturamento líquido</th>
+                               <th>Imagem</th>
+                               <th>Produto / linha</th>
+                               <th>Quantidade</th>
+                               <th>Participação</th>
+                               <th>Preço unitário médio</th>
+                               <th>Total vendido</th>
                            </tr>
                        </thead>
                        <tbody>
-                           ' . (empty($data['products']) ? '<tr><td colspan="3">Nenhum registro encontrado.</td></tr>' : '') . '
-                           ' . implode('', array_map(function ($product) use ($formatter) {
-                               return '<tr><td>' . htmlspecialchars((string)($product['nome'] ?? 'Produto'), ENT_QUOTES, 'UTF-8') . '</td><td>' . (int)($product['unidades'] ?? 0) . '</td><td>' . $formatter((float)($product['faturamento'] ?? 0)) . '</td></tr>';
+                           ' . (empty($data['products']) ? '<tr><td colspan="6">Nenhum registro encontrado.</td></tr>' : '') . '
+                           ' . implode('', array_map(function ($product) use ($formatter, $totalSoldUnits) {
+                               $name = htmlspecialchars((string)($product['nome'] ?? 'Produto'), ENT_QUOTES, 'UTF-8');
+                               $details = htmlspecialchars(trim((string)($product['marca'] ?? '') . ' · ' . (string)($product['modelo'] ?? '')), ENT_QUOTES, 'UTF-8');
+                               $image = htmlspecialchars(self::productImageSrc((string)($product['imagem_url'] ?? '')), ENT_QUOTES, 'UTF-8');
+                               $quantity = (int)($product['unidades'] ?? 0);
+                               $percentage = $totalSoldUnits > 0 ? number_format(($quantity / $totalSoldUnits) * 100, 1, ',', '.') . '%' : '0,0%';
+                               return '<tr><td><img class="product-photo" src="' . $image . '" alt="' . $name . '"></td><td><strong>' . $name . '</strong><br><span class="product-detail">' . $details . '</span></td><td>' . $quantity . '</td><td>' . $percentage . '</td><td>' . $formatter((float)($product['preco_unitario'] ?? 0)) . '</td><td>' . $formatter((float)($product['faturamento'] ?? 0)) . '</td></tr>';
                            }, $data['products'])) . '
                        </tbody>
                    </table>
@@ -518,17 +594,34 @@ class RelatorioPdfService
         $dompdf->render();
 
         $directory = __DIR__ . '/tmp';
-        if (!is_dir($directory)) {
-            mkdir($directory, 0775, true);
+        if (!is_dir($directory) && !mkdir($directory, 0775, true) && !is_dir($directory)) {
+            throw new RuntimeException('Não foi possível criar o diretório temporário do relatório.');
         }
 
         $filename = 'relatorio_prime_coffee_' . date('Ymd_His') . '_' . uniqid() . '.pdf';
         $path = $directory . '/' . $filename;
-        file_put_contents($path, $dompdf->output());
+        if (file_put_contents($path, $dompdf->output()) === false) {
+            throw new RuntimeException('Não foi possível gravar o arquivo PDF do relatório.');
+        }
 
         $downloadUserId = $usuarioId ?? (int)($_SESSION['id'] ?? 0);
-        self::registrarDownload($conn, $downloadUserId, 'financeiro');
-        self::salvarRelatorioSnapshot($conn, $start, $end, $downloadUserId, 'financeiro');
+        try {
+            $conn->beginTransaction();
+            $downloadStmt = $conn->prepare(
+                'INSERT INTO relatorio_downloads (usuario_id, tipo_relatorio, data_download) VALUES (?, ?, NOW())'
+            );
+            $downloadStmt->execute([$downloadUserId ?: null, 'financeiro']);
+            self::insertReportSnapshot($conn, $start, $end, $downloadUserId, 'financeiro', null, $data);
+            $conn->commit();
+        } catch (Throwable $error) {
+            if ($conn->inTransaction()) {
+                $conn->rollBack();
+            }
+            if (is_file($path)) {
+                unlink($path);
+            }
+            throw $error;
+        }
 
         return $path;
     }

@@ -20,7 +20,8 @@ Reinicie o Apache depois de atualizar variáveis de ambiente. Habilite a extens�
 - `Clientes/Processos/create_payment.php`: cria uma intenção Hyperswitch para pedido online e devolve somente `payment_id`, `client_secret`, chave pública e endpoint do SDK.
 - `Clientes/Processos/hyperswitch_webhook.php`: endpoint público de webhook. Cadastre `https://<domínio>/ProgramaTCC/Cafeteria/Clientes/Processos/hyperswitch_webhook.php` no perfil Hyperswitch.
 - `Clientes/Home/public/rastrear_pedido.php`: consulta o pedido pelo código de recibo; a tela atualiza o status a cada 10 segundos.
-- `Funcionarios/AbaFuncionarios/gerente_pedidos.php`: painel filtrável com pagamento, pedidos, aprovação e cancelamento. A aprovação de pedidos digitais exige pagamento confirmado.
+- `Funcionarios/AbaFuncionarios/caixa.php`: confirmação manual de PIX e aprovação de pedidos pagos/na entrega; os itens e valores aparecem na fila.
+- `Funcionarios/AbaFuncionarios/barista.php` e `entregador.php`: acompanhamento dos itens nas filas de preparo e entrega.
 
 O evento de webhook é validado sobre o corpo bruto com HMAC-SHA512, conforme a documentação do Hyperswitch. O banco também confere o valor em centavos e a moeda BRL antes de alterar o pedido. O estado pago só é gravado após evento assinado de pagamento concluído/capturado; a tela de retorno do navegador não confirma pagamentos. Eventos de estorno são registrados por `refund_id`; a aplicação só marca um pedido como estornado/cancelado quando a soma dos estornos confirmados alcança o valor total.
 

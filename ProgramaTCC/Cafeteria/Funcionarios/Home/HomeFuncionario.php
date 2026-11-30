@@ -266,7 +266,11 @@ if (!isset($_SESSION['logado']) || $_SESSION['logado'] !== true) {
                             <h4 class="menu-category-title">CADASTROS &amp; VENDAS</h4>
                             <div class="menu-grid">
 
-                        
+                        <a href="../../produto/index.php" class="menu-card">
+                            <h3>✅ Cadastrar Produto</h3>
+                            <p>Cadastre novos produtos</p>
+                        </a>
+
                         <a href="../../produto/relatorios.php" class="menu-card">
                             <h3>📊 Gestor Financeiro</h3>
                             <p>Consulte relatórios, vendas e indicadores da cafeteria</p>
@@ -277,13 +281,9 @@ if (!isset($_SESSION['logado']) || $_SESSION['logado'] !== true) {
                             <p>Visualize a distribuição dos pedidos por status</p>
                         </a>
 
-                        <a href="../../produto/index.php" class="menu-card">
-                            <h3>✅ Cadastrar Produto</h3>
-                            <p>Cadastre novos produtos</p>
-                        </a>
-                        <a href="../AbaFuncionarios/gerente_pedidos.php" class="menu-card">
-                            <h3>📦 Gestão de pedidos</h3>
-                            <p>Acompanhe pedidos e pagamentos</p>
+                        <a href="../downloads_pdf/historico_downloads.php" class="menu-card">
+                            <h3>🗃️ Histórico de Relatórios</h3>
+                            <p>Visualize e gerencie relatórios exportados</p>
                         </a>
                     <?php endif; ?>
                     

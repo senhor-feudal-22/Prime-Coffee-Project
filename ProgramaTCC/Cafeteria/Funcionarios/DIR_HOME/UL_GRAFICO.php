@@ -145,10 +145,6 @@ $ehProduto = in_array($paginaAtual, ['create.php', 'edit.php', 'index.php', 'sav
                 <li><a class="grafico-navbar__link" href="<?= htmlspecialchars($cafeteriaUrl) ?>/Funcionarios/Home/RegistreFunci.php"><span>Registrar Funcionário</span><?= $seta ?></a></li>
             <?php endif; ?>
 
-            <?php if ($ehGerente && $paginaAtual !== 'gerente_pedidos.php'): ?>
-                <li><a class="grafico-navbar__link" href="<?= htmlspecialchars($cafeteriaUrl) ?>/Funcionarios/AbaFuncionarios/gerente_pedidos.php"><span>Gestão de pedidos</span><?= $seta ?></a></li>
-            <?php endif; ?>
-
             <?php if ($ehSuporte && $paginaAtual !== 'solicitacoes_suporte.php'): ?>
                 <li><a class="grafico-navbar__link" href="<?= htmlspecialchars($cafeteriaUrl) ?>/Funcionarios/AbaFuncionarios/solicitacoes_suporte.php"><span>Solicitações de suporte</span><?= $seta ?></a></li>
             <?php endif; ?>

@@ -64,6 +64,26 @@ $previewHtml = $relatorio['html_content'] ?? RelatorioPdfService::buildDashboard
             gap: 10px;
             flex-wrap: wrap;
         }
+        @media print {
+            body { background: #fff !important; }
+            .container-box {
+                max-width: none;
+                margin: 0;
+                padding: 0;
+                box-shadow: none;
+            }
+            .page-header .btn-space,
+            .page-header > a,
+            .rodape,
+            .grafico-navbar {
+                display: none !important;
+            }
+            .report-view {
+                padding: 0;
+                overflow: visible;
+                background: #fff;
+            }
+        }
     </style>
 <link rel="stylesheet" href="/ProgramaTCC/css/rodape_termos.css?v=<?= filemtime($_SERVER['DOCUMENT_ROOT'] . '/ProgramaTCC/css/rodape_termos.css') ?>">
     <link rel="stylesheet" href="/ProgramaTCC/css/page_animation.css?v=<?= filemtime($_SERVER['DOCUMENT_ROOT'] . '/ProgramaTCC/css/page_animation.css') ?>">

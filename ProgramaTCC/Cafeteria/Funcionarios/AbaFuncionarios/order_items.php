@@ -160,7 +160,13 @@ function employee_product_image_src(?string $imagePath): string
         && strpos($localPath, $cafeteriaRoot . DIRECTORY_SEPARATOR) === 0
         && is_file($localPath)
     ) {
-        return '../../' . $relativePath;
+        $scriptPath = str_replace('\\', '/', $_SERVER['SCRIPT_NAME'] ?? '');
+        $cafeteriaPosition = strpos($scriptPath, '/Cafeteria');
+        $cafeteriaUrl = $cafeteriaPosition === false
+            ? '/ProgramaTCC/Cafeteria'
+            : substr($scriptPath, 0, $cafeteriaPosition + strlen('/Cafeteria'));
+
+        return $cafeteriaUrl . '/' . $relativePath;
     }
 
     return $fallback;

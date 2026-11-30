@@ -45,6 +45,9 @@ $isPaymentConfirmed = $order['status_pagamento'] === 'pago';
 $isAwaitingPayment = ((string) ($order['status'] ?? '')) === 'Aguardando Pagamento';
 $canAdvanceOrder = !$isAwaitingPayment;
 $hyperswitchPublishableKey = getenv('HYPERSWITCH_PUBLISHABLE_KEY') ?: '';
+$pixManualCopyPaste = $isPixManual
+    ? pix_manual_payload((float) $order['total_pedido'], (int) $order['id'])
+    : '';
 ?>
 <!DOCTYPE html>
 <html lang="pt-BR">
@@ -853,7 +856,7 @@ $hyperswitchPublishableKey = getenv('HYPERSWITCH_PUBLISHABLE_KEY') ?: '';
                             <div id="pix-qrcode" aria-label="QR Code do PIX">
                             </div>
                             <div class="pix-manual-field">
-                            <textarea id="pix-copy-paste" readonly rows="4"><?= htmlspecialchars(PIX_MANUAL_COPY_PASTE, ENT_QUOTES, 'UTF-8') ?></textarea>
+                            <textarea id="pix-copy-paste" readonly rows="4"><?= htmlspecialchars($pixManualCopyPaste, ENT_QUOTES, 'UTF-8') ?></textarea>
                             <button type="button" class="copy-action" data-copy-target="pix-copy-paste" data-copy-default="Copiar Código PIX">Copiar Código PIX</button>
                             </div>
 

@@ -1,5 +1,8 @@
 <?php
 $publicUrl = rtrim(dirname($_SERVER['SCRIPT_NAME'] ?? ''), '/\\');
+$scriptPath = str_replace('\\', '/', $_SERVER['SCRIPT_NAME'] ?? '');
+$cafeteriaPosition = strpos($scriptPath, '/Cafeteria');
+$cafeteriaUrl = $cafeteriaPosition === false ? '' : substr($scriptPath, 0, $cafeteriaPosition + strlen('/Cafeteria'));
 ?>
 <footer class="rodape">
     <div class="rodape-container">
@@ -16,6 +19,10 @@ $publicUrl = rtrim(dirname($_SERVER['SCRIPT_NAME'] ?? ''), '/\\');
             <a href="<?= htmlspecialchars($publicUrl . '/index.php', ENT_QUOTES, 'UTF-8') ?>" class="rodape-link-item">Vitrine</a>
             <a href="<?= htmlspecialchars($publicUrl . '/sobre_nos.php', ENT_QUOTES, 'UTF-8') ?>" class="rodape-link-item">Sobre nós</a>
             <a href="<?= htmlspecialchars($publicUrl . '/suporte.php', ENT_QUOTES, 'UTF-8') ?>" class="rodape-link-item">Suporte</a>
+        </div>
+        <div class="rodape-patrocinadores">
+            <h2>Patrocínio &amp; apoio</h2>
+            <img src="<?= htmlspecialchars($cafeteriaUrl . '/img/logo-unigrande.png', ENT_QUOTES, 'UTF-8') ?>" alt="Centro Universitário UNIGRANDE">
         </div>
     </div>
     <div class="rodape-bottom">
@@ -43,7 +50,8 @@ $publicUrl = rtrim(dirname($_SERVER['SCRIPT_NAME'] ?? ''), '/\\');
     }
 
     .rodape-div h2,
-    .rodape-link h2 {
+    .rodape-link h2,
+    .rodape-patrocinadores h2 {
         color: #f2ab3b;
         font-family: Arial, sans-serif;
         font-size: 20px;
@@ -56,7 +64,8 @@ $publicUrl = rtrim(dirname($_SERVER['SCRIPT_NAME'] ?? ''), '/\\');
     }
 
     .rodape-div h2::after,
-    .rodape-link h2::after {
+    .rodape-link h2::after,
+    .rodape-patrocinadores h2::after {
         content: '';
         position: absolute;
         left: 0;
@@ -74,6 +83,18 @@ $publicUrl = rtrim(dirname($_SERVER['SCRIPT_NAME'] ?? ''), '/\\');
     }
 
     .rodape-link { display: flex; flex-direction: column; }
+
+    .rodape-patrocinadores img {
+        display: block;
+        width: min(150px, 100%);
+        aspect-ratio: 1;
+        padding: 8px;
+        border: 1px solid rgba(255, 255, 255, .22);
+        border-radius: 16px;
+        background: #fff;
+        object-fit: contain;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, .2);
+    }
 
     .rodape-link-item {
         color: #c9bfb5;
@@ -109,5 +130,6 @@ $publicUrl = rtrim(dirname($_SERVER['SCRIPT_NAME'] ?? ''), '/\\');
             gap: 24px;
             padding: 32px 20px;
         }
+        .rodape-patrocinadores img { width: 124px; }
     }
 </style>

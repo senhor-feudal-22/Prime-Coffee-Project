@@ -3,10 +3,12 @@ if (session_status() === PHP_SESSION_NONE) session_start();
 if (empty($_SESSION['cargo'] ?? '')) { echo '<p>Acesso negado. Faça login como funcionário/dono.</p>'; exit; }
 require_once __DIR__ . '/../../sql/conecta.php';
 require_once __DIR__ . '/../Clientes/Processos/payment_security.php';
+require_once __DIR__ . '/../Funcionarios/AbaFuncionarios/order_items.php';
 $csrfToken = payment_session_token();
 $canCancelOrders = in_array(strtolower(trim((string) ($_SESSION['cargo'] ?? ''))), ['gerente', 'owner', 'dono'], true);
 
 $expected_statuses = ['A Caminho','Cancelado','Em Preparo','Entregue','Aguardando Aprovação'];
+$paymentStatuses = ['pendente', 'iniciando', 'aguardando', 'pago', 'falhou', 'na_entrega', 'reembolso_pendente', 'reembolso_parcial', 'estornado'];
 $status_map = [
     'a caminho' => 'A Caminho',
     'em entrega' => 'A Caminho',
@@ -43,8 +45,13 @@ $where = []; $params = [];
 if (!empty($_GET['status'])) { $where[] = 'status = ?'; $params[] = $_GET['status']; }
 if (!empty($_GET['start'])) { $where[] = 'DATE(data_pedido) >= ?'; $params[] = $_GET['start']; }
 if (!empty($_GET['end'])) { $where[] = 'DATE(data_pedido) <= ?'; $params[] = $_GET['end']; }
+if (is_string($_GET['pagamento'] ?? null) && in_array($_GET['pagamento'], $paymentStatuses, true)) {
+    $where[] = 'status_pagamento = ?';
+    $params[] = $_GET['pagamento'];
+}
 $stmt = $conn->prepare('SELECT * FROM pedidos '.($where ? 'WHERE '.implode(' AND ', $where) : '').' ORDER BY data_pedido DESC');
 $stmt->execute($params); $pedidos = $stmt->fetchAll(PDO::FETCH_ASSOC);
+$orderItemsByOrder = fetch_employee_order_items($conn, $pedidos);
 $qtd = count($pedidos);
 ?>
 <!DOCTYPE html>
@@ -436,6 +443,62 @@ $qtd = count($pedidos);
         gap: 4px;
     }
 
+    .pedido-itens {
+        margin-top: 8px;
+        padding: 9px;
+        border: 1px solid #eadfce;
+        border-radius: 9px;
+        background: #fffaf4;
+    }
+
+    .pedido-itens-titulo {
+        color: #705c4c;
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: .6px;
+        text-transform: uppercase;
+    }
+
+    .pedido-itens-lista {
+        max-height: 190px;
+        overflow: auto;
+        list-style: none;
+        margin: 5px 0 0;
+        padding: 0;
+    }
+
+    .pedido-itens-lista li + li {
+        margin-top: 7px;
+        padding-top: 7px;
+        border-top: 1px solid #e8e0d9;
+    }
+
+    .pedido-item-linha { display: flex; align-items: center; gap: 8px; }
+    .pedido-item-imagem {
+        width: 42px;
+        height: 42px;
+        flex: 0 0 42px;
+        border-radius: 8px;
+        background: #f3eadf;
+        object-fit: cover;
+    }
+    .pedido-item-info { min-width: 0; }
+    .pedido-item-nome {
+        display: block;
+        color: #3a230d;
+        font-size: 12px;
+        font-weight: 700;
+        line-height: 1.35;
+    }
+    .pedido-item-preco,
+    .pedido-itens--empty {
+        display: block;
+        margin-top: 3px;
+        color: #705c4c;
+        font-size: 11px;
+        line-height: 1.4;
+    }
+
     .pedido-cliente {
         font-size: 15px;
         font-weight: 600;
@@ -446,6 +509,12 @@ $qtd = count($pedidos);
         font-size: 16px;
         font-weight: 700;
         color: var(--marrom);
+    }
+
+    .pedido-pagamento {
+        color: var(--texto-fraco);
+        font-size: 12px;
+        line-height: 1.4;
     }
 
     .pedido-card-bottom {
@@ -554,16 +623,26 @@ $qtd = count($pedidos);
             <!-- FILTROS -->
             <form class="filtros" method="get">
                 <div class="filtro-item">
-                    <input type="date" name="start" value="<?= htmlspecialchars($_GET['start'] ?? '') ?>">
+                    <input type="date" name="start" aria-label="Data inicial" value="<?= htmlspecialchars($_GET['start'] ?? '') ?>">
                 </div>
                 <div class="filtro-item">
-                    <input type="date" name="end" value="<?= htmlspecialchars($_GET['end'] ?? '') ?>">
+                    <input type="date" name="end" aria-label="Data final" value="<?= htmlspecialchars($_GET['end'] ?? '') ?>">
                 </div>
                 <div class="filtro-item">
                     <select name="status">
                         <option value="">Todos os Status</option>
                         <?php foreach(['Aguardando Aprovação','Em Preparo','A Caminho','Entregue','Cancelado'] as $s): ?>
-                            <option value="<?= $s ?>" <?= (($_GET['status'] ?? '')===$s) ? 'selected' : '' ?>><?= $s ?></option>
+                            <option value="<?= htmlspecialchars($s, ENT_QUOTES, 'UTF-8') ?>" <?= (($_GET['status'] ?? '')===$s) ? 'selected' : '' ?>><?= htmlspecialchars($s, ENT_QUOTES, 'UTF-8') ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+                <div class="filtro-item">
+                    <select name="pagamento" aria-label="Status do pagamento">
+                        <option value="">Todos os pagamentos</option>
+                        <?php foreach ($paymentStatuses as $paymentStatus): ?>
+                            <option value="<?= htmlspecialchars($paymentStatus, ENT_QUOTES, 'UTF-8') ?>" <?= (($_GET['pagamento'] ?? '') === $paymentStatus) ? 'selected' : '' ?>>
+                                <?= htmlspecialchars(payment_status_label($paymentStatus), ENT_QUOTES, 'UTF-8') ?>
+                            </option>
                         <?php endforeach; ?>
                     </select>
                 </div>
@@ -590,7 +669,12 @@ $qtd = count($pedidos);
                         <div class="pedido-info">
                             <span class="pedido-cliente"><?= htmlspecialchars($p['cliente_nome']) ?></span>
                             <span class="pedido-meta">R$ <?= number_format($p['total_pedido'], 2, ',', '.') ?></span>
+                            <span class="pedido-pagamento">
+                                <?= htmlspecialchars((string) ($p['forma_pagamento'] ?? ''), ENT_QUOTES, 'UTF-8') ?> ·
+                                <?= htmlspecialchars(payment_status_label((string) ($p['status_pagamento'] ?? '')), ENT_QUOTES, 'UTF-8') ?>
+                            </span>
                         </div>
+                        <?php render_employee_order_items($orderItemsByOrder[(int) $p['id']] ?? []); ?>
                         <div class="pedido-card-bottom">
                             <span class="pedido-data"><?= $p['data_pedido'] ?></span>
                             <div class="pedido-acoes">
