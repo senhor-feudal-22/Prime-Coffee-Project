@@ -51,7 +51,7 @@ include_once file_exists($navPath) ? $navPath : __DIR__ . '/../Funcionarios/DIR_
     <div class="categorias-admin__header mb-3">
       <div>
         <h1 id="categorias-heading" class="prime-admin__title" style="color: #2b1810;">Categorias do cardápio</h1>
-        <p class="mb-0 text-secondary prime-admin__subtitle">Gerencie as seções, o formato dos cards e a ordem de exibição.</p>
+        <p class="mb-0 text-secondary prime-admin__subtitle" style="color: #fff;">Gerencie as seções, o formato dos cards e a ordem de exibição.</p>
       </div>
       <button type="button" class="btn btn-warning prime-action-button" id="new-category">＋ Nova categoria</button>
     </div>
