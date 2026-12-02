@@ -50,9 +50,10 @@ CREATE TABLE `categorias` (
 --
 
 INSERT INTO `categorias` (`id`, `nome`, `ordem`, `formato_exibicao`, `ativo`) VALUES
-(1, 'Produtos Fictício', 3, 'grid_3', 1),
-(2, 'Cafés e bebidas', 1, 'grid_3', 1),
-(3, 'Salgadinhos', 2, 'grid_3', 1);
+(1, 'Produtos Fictício', 4, 'grid_3', 1),
+(2, 'Cafés', 1, 'grid_3', 1),
+(3, 'Salgadinhos', 3, 'grid_3', 1),
+(4, 'Bebidas', 2, 'grid_3', 1);
 
 -- --------------------------------------------------------
 
@@ -381,13 +382,17 @@ INSERT INTO `produtos` (`id`, `categoria_id`, `nome`, `marca`, `modelo`, `cor`, 
 (7, 1, 'Latte Gelado', 'Prime Coffee', 'LG-400', 'Bege', '400ml', 33, NULL, 26.90, 22.90, 1, 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=900&q=80', 'Latte com leite cremoso, gelo e aroma equilibrado para os dias quentes.', '2026-11-30 16:38:41'),
 (8, 1, 'Cold Brew', 'Prime Coffee', 'CB-300', 'Preto', '300ml', 27, NULL, 22.90, 18.90, 1, 'https://images.unsplash.com/photo-1470337458703-46ad1756a187?auto=format&fit=crop&w=900&q=80', 'Bebida intensa e suave, preparada em baixa temperatura por mais de 12 horas.', '2026-11-30 16:38:41'),
 (9, 1, 'Croissant de Queijo', 'Prime Coffee', 'CQ-80', 'Dourado', '80g', 22, NULL, 14.90, 12.90, 1, 'https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=900&q=80', 'Croissant folhado com queijo derretido e textura crocante.', '2026-11-30 16:38:41'),
-(10, 3, 'Churros de Doce de Leite', 'Coxitas', 'Churros de Doce de Leite', 'Castanho', '4 A UNIDADE', 21, NULL, 8.00, 14.90, 1, 'https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=900&q=80', 'Churros de Doce de Leite.', '2026-11-30 16:38:41'),
-(11, 3, 'Salsichonas', 'Coxitas', 'Salsichonas', 'Dourado', '4 A UNIDADE', 20, NULL, 8.00, 9.99, 0, 'uploads/p_6b0e158c6fa99.png', 'Salsichonas', '2026-11-30 16:38:41'),
-(12, 3, 'Bolinhas de queijo', 'Coxitas', 'Bolinhas de queijo', 'Roxo', '4 A UNIDADE', 20, NULL, 8.00, 11.99, 1, 'uploads/p_6b0e14e3a5952.jpeg', 'Bolinhas de queijo.', '2026-11-30 16:38:41'),
-(13, 3, 'Coxinha de Frango', 'Coxitas', 'Coxinha', 'dourado', '4 A UNIDADE', 20, NULL, 8.00, 10.00, 0, 'uploads/p_6b0e131076b4e.png', 'Café preto preparado na hora.', '2026-11-30 19:53:19'),
-(14, 2, 'Café 3 Corações Extraforte', 'Prime Coffee', 'Três Corações', '', '180ml', NULL, NULL, 4.99, NULL, 0, 'uploads/p_6b0e0773101d9.jpg', 'Amargo', '2026-11-30 19:53:19'),
-(15, 2, 'Refri Pepsi Cola Black Mini', 'Pepsi', 'Pepsi Black Mini', 'Preta', '300ml a unidade', 11, NULL, 3.00, NULL, 0, 'uploads/p_6b0e0397c33bb.jpg', 'A Pepsi Black perfeita para quem busca sabor intenso sem açúcar.', '2026-11-30 19:53:19'),
-(16, 2, 'Mochaccino canela', 'nescafé', 'Café em capsula', 'Marrom', '100ml', 10, 2, 15.00, 7.00, 1, 'uploads/p_6b0e01466bd9d.png', 'O toque da canela nunca foi tão importante na mistura com o café, o leite e o chocolate. A verdadeira mistura que deu certo.', '2026-11-30 19:53:19');
+(10, 3, 'Churros de Doce de Leite', 'Coxitta''s', 'Casual', 'Castanho', '5 UNIDADES', 4, NULL, 11.00, NULL, 0, 'https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=900&q=80', 'Recheio cremoso de doce de leite, trazendo aquele sabor doce e delicioso a cada mordida.', '2026-11-30 16:38:41'),
+(11, 3, 'Enroladinho de Salsicha', 'Coxitas', 'Casual', 'Dourado', '5 UNIDADES', 4, NULL, 11.00, NULL, 0, 'uploads/p_6b0e158c6fa99.png', 'Massa douradinha envolvendo uma salsicha saborosa, perfeita para qualquer momento do dia.', '2026-11-30 16:38:41'),
+(12, 3, 'Bolinho de Queijo', 'Coxitta''s', 'Casual', 'Dourado', '5 UNIDADES', 4, NULL, 11.00, NULL, 0, 'uploads/p_6b0e14e3a5952.jpeg', 'Uma casquinha crocante por fora e um recheio de queijo derretido que conquista a cada mordida.', '2026-11-30 16:38:41'),
+(13, 3, 'Coxinha de Frango', 'Coxitta''s', 'Coxinha', 'Dourado', '5 UNIDADES', 4, NULL, 11.00, NULL, 0, 'uploads/p_6b0e131076b4e.png', 'A coxinha de frango que conquista pelo recheio saboroso e pela massa dourada e crocante.', '2026-11-30 19:53:19'),
+(14, 2, 'Café Preto', 'Prime Coffee', 'Três Corações', 'Marrom Escuro', '180ml', NULL, NULL, 3.50, NULL, 0, 'uploads/menu-cafe-preto.png', 'Café preto, sabor intenso e puro em cada gole.', '2026-11-30 19:53:19'),
+(15, 4, 'Refri Pepsi Cola Black Mini', 'Pepsi', 'Pepsi Black Mini', 'Preta', '300ml a unidade', 12, NULL, 3.00, NULL, 0, 'uploads/p_6b0e0397c33bb.jpg', 'A Pepsi Black perfeita para quem busca sabor intenso sem açúcar.', '2026-11-30 19:53:19'),
+(16, 2, 'Mochaccino canela', 'nescafé', 'Café em capsula', 'Marrom', '100ml', 10, 2, 15.00, 7.00, 1, 'uploads/p_6b0e01466bd9d.png', 'O toque da canela nunca foi tão importante na mistura com o café, o leite e o chocolate. A verdadeira mistura que deu certo.', '2026-11-30 19:53:19'),
+(17, 2, 'Café Expresso', 'Prime Coffee', 'Express', 'Marrom', '180ml', 10, NULL, 6.00, NULL, 0, 'uploads/menu-cafe-expresso.png', 'A mistura perfeita entre a intensidade do café e a cremosidade do leite, dando origem a um sabor único e irresistível.', '2026-12-02 03:30:00'),
+(18, 4, 'Copo de Água', '', 'H2O', 'Transparente', '200ml', 22, NULL, 2.00, NULL, 0, 'uploads/menu-copo-agua.png', 'Água.', '2026-12-02 03:30:00'),
+(19, 3, 'Croquete de Calabresa e Queijo', 'Coxitta''s', 'Casual', 'Dourado', '5 UNIDADES', 4, NULL, 11.00, NULL, 0, 'uploads/menu-croquete-calabresa-queijo.png', 'Um croquete irresistível, crocante por fora e delicioso por dentro.', '2026-12-02 03:30:00'),
+(20, 3, 'Bolinho', 'Bauduco', 'Casual', 'Marrom', '40g', 31, NULL, 6.00, 5.00, 1, 'uploads/menu-bolinho.png', 'O bolinho de chocolate que traz aquele sabor doce e irresistível.', '2026-12-02 03:30:00');
 
 -- --------------------------------------------------------
 
@@ -625,7 +630,7 @@ ALTER TABLE `suporte_solicitacoes`
 -- AUTO_INCREMENT de tabela `categorias`
 --
 ALTER TABLE `categorias`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
 
 --
 -- AUTO_INCREMENT de tabela `clientes`
@@ -679,7 +684,7 @@ ALTER TABLE `pedido_cancelamentos`
 -- AUTO_INCREMENT de tabela `produtos`
 --
 ALTER TABLE `produtos`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=17;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=21;
 
 --
 -- AUTO_INCREMENT de tabela `produto_logs`
