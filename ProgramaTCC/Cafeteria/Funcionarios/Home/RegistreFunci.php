@@ -51,7 +51,7 @@
 
                 <div>
                     <label><strong>Gmail:</strong></label>
-                    <input type="gmail" name="Gmail" id="Gmail" placeholder="exemplo@dominio.com">
+                    <input type="email" name="gmail" id="gmail" placeholder="exemplo@dominio.com" required>
                 </div>
 
                 <div>

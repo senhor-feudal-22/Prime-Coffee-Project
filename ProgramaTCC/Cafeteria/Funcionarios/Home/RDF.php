@@ -25,8 +25,13 @@ $cpf = preg_replace('/\D+/', '', trim($_POST['cpf'] ?? $_POST['CPF'] ?? $_POST['
 $cargo = trim($_POST['Cargo'] ?? $_POST['cargo'] ?? '');
 $hec = trim($_POST['HEC'] ?? $_POST['hec'] ?? '');
 
-if ($nomeFuncionario === '' || $celular === '' || $senha === '' || $cpf === '' || $cargo === '') {
+if ($nomeFuncionario === '' || $celular === '' || $gmail === '' || $senha === '' || $cpf === '' || $cargo === '') {
     header('Location: RegistreFunci.php?erro=' . urlencode('Preencha todos os campos obrigatórios.'));
+    exit;
+}
+
+if (!filter_var($gmail, FILTER_VALIDATE_EMAIL)) {
+    header('Location: RegistreFunci.php?erro=' . urlencode('Informe um endereço de e-mail válido.'));
     exit;
 }
 

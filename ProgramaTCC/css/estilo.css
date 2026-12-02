@@ -822,7 +822,7 @@ select.form-control { cursor: pointer; }
 
 /* ===== PÁGINAS PÚBLICAS DO CLIENTE — VISUAL DO CARRINHO ===== */
 body.cart-theme-page {
-    --cafe-profundo: rgb(74, 38, 12);
+    --cafe-profundo: rgb(50, 25, 8);
     --marrom-principal: rgb(143, 93, 32);
     --caramelo-glow: rgba(242, 171, 59, .25);
     --cream: #fdfaf6;

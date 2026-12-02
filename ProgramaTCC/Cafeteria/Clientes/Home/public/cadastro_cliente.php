@@ -521,6 +521,51 @@ unset($_SESSION['cadastro_erros'], $_SESSION['cadastro_old']);
             color: #8a7e75;
             letter-spacing: 0.3px;
         }
+            /* =========================================
+           Termos de uso
+           ========================================= */
+
+           .cadastro-termos {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            margin: 14px 0 18px;
+            text-align: left;
+        }
+
+        .cadastro-termos input[type="checkbox"] {
+            flex: 0 0 auto;
+            width: 18px;
+            height: 18px;
+            margin-top: 2px;
+            accent-color: #c88a32; /* Tom dourado/caramelo alinhado ao botão */
+            cursor: pointer;
+        }
+
+        .cadastro-termos label {
+            font-size: 0.9rem;
+            line-height: 1.45;
+            color: #e5d8c5;
+            cursor: pointer;
+        }
+
+        .cadastro-termos a {
+            color: #e2a84b;
+            font-weight: 600;
+            text-decoration: underline;
+            text-underline-offset: 3px;
+        }
+
+        .cadastro-termos a:hover {
+            color: #f3c26b;
+        }
+
+        .cadastro-termos input[type="checkbox"]:focus-visible,
+        .cadastro-termos a:focus-visible {
+            outline: 2px solid #f3c26b;
+            outline-offset: 2px;
+            border-radius: 3px;
+        }
 
         /* =========================================
            RESPONSIVE
@@ -585,7 +630,6 @@ unset($_SESSION['cadastro_erros'], $_SESSION['cadastro_old']);
             }
         }
     </style>
-        <link rel="stylesheet" href="/ProgramaTCC/css/rodape_termos.css?v=<?= filemtime($_SERVER['DOCUMENT_ROOT'] . '/ProgramaTCC/css/rodape_termos.css') ?>">
     <link rel="stylesheet" href="/ProgramaTCC/css/page_animation.css?v=<?= filemtime($_SERVER['DOCUMENT_ROOT'] . '/ProgramaTCC/css/page_animation.css') ?>">
 </head>
 <body>

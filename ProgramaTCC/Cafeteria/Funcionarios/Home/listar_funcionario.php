@@ -17,7 +17,7 @@ if (!isset($_SESSION['logado']) || $_SESSION['logado'] !== true) {
            VARIÁVEIS
            ═══════════════════════════════════════════ */
         :root {
-            --cafe-profundo: rgb(74, 38, 12);
+            --cafe-profundo: rgb(50, 25, 8);
             --marrom-principal: rgb(143, 93, 32);
             --caramelo: rgb(50, 25, 8);
             --caramelo-glow: rgba(242, 171, 59, 0.25);

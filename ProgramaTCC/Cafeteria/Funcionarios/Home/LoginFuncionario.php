@@ -71,7 +71,6 @@
 
 
 <!-- Rodapé -->
-<div style="margin: 313px;"></div>
 <?php include_once __DIR__ . '/../DIR_HOME/Rodape.php'; ?>
 
 </body>
@@ -83,11 +82,12 @@
       margin: 0;
     }
     body {
-      background-color: rgb(74, 38, 12);
+      background-color: rgb(50, 25, 8);
+      display: flex;
     }
     .login-wrapper {
       max-width: 900px;
-      margin: 41px auto;
+      margin: auto;
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 30px;
